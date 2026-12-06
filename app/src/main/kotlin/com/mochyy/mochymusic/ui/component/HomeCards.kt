@@ -88,7 +88,7 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
+private val SectionLabelColor = Color.White.copy(alpha = 0.78f)
 private val HomeRowShape by squarable { RoundedCornerShape(14.dp) }
 val HomeRowHeight = 54.dp
 
@@ -163,7 +163,7 @@ fun HomeSectionTitle(
             }
             Text(
                 text = title,
-                style = HomeLabelStyle,
+                style = HomeLabelStyle.copy(fontSize = 24.sp, lineHeight = 28.sp),
                 color = SectionLabelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -317,7 +317,7 @@ fun PlaylistDetailScaffold(
     // the tapped card's cover comes first since the screen grows out of that image, and keeping it means the cover never swaps mid way
     val handedCover = remember(sharedElementKey) { containerTransformCover(sharedElementKey) }
     val coverUrl = handedCover ?: coverUrl
-    val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
+    val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.CLASSIC)
     val customDetailLayout = LookTheme.detailLayout != ThemeDetailLayout.Mochy
     val effectiveShowCover = !customDetailLayout && showCover && (roundCapsule || playlistStyle == PlaylistStyle.FLOW)
     val effectiveRoundCapsule = !customDetailLayout && (roundCapsule || (showCover && playlistStyle == PlaylistStyle.MINIMAL))
@@ -986,7 +986,7 @@ fun PlaylistHeader(
     // sits at the far end of the button row, like the library pages' grid and list switch
     actionsEnd: (@Composable () -> Unit)? = null,
 ) {
-    val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
+    val playlistStyle by rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.CLASSIC)
     val framedCover = LocalPlaylistFramedCover.current
     // on its side the cover is already at the left, so the block heads the songs without a band or a framed cover of its own
     val sideBySide = LocalPlaylistSideBySide.current
@@ -1079,10 +1079,17 @@ fun PlaylistHeader(
                     color = titleInk,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = if (useClassic) TextAlign.Center else TextAlign.Unspecified,
+                    modifier = if (useClassic) Modifier.fillMaxWidth() else Modifier,
                 )
                 if (creators.isNotEmpty()) {
                     Spacer(Modifier.height(3.dp))
-                    CreatorRow(creators, onCreatorClick)
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = if (useClassic) Alignment.TopCenter else Alignment.TopStart,
+                    ) {
+                        CreatorRow(creators, onCreatorClick)
+                    }
                 }
                 if (!description.isNullOrBlank()) {
                     Spacer(Modifier.height(5.dp))
@@ -1096,19 +1103,42 @@ fun PlaylistHeader(
                         color = statsInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = if (useClassic) TextAlign.Center else TextAlign.Unspecified,
+                        modifier = if (useClassic) Modifier.fillMaxWidth() else Modifier,
                     )
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
-                Spacer(Modifier.width(9.dp))
-                CircleAction(
-                    icon = R.drawable.shuffle,
-                    contentDescription = stringResource(R.string.shuffle),
-                    onClick = onShuffleClick,
-                    spinOnClick = true,
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (useClassic) Arrangement.Center else Arrangement.Start,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (useClassic) {
+                    // big white Play and dark Shuffle side by side, both with their words
+                    ClassicActionPill(
+                        label = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                        icon = if (isPlaying) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play,
+                        filled = true,
+                        onClick = onPlayClick,
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    ClassicActionPill(
+                        label = stringResource(R.string.shuffle),
+                        icon = R.drawable.shuffle,
+                        filled = false,
+                        onClick = onShuffleClick,
+                    )
+                } else {
+                    PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
+                    Spacer(Modifier.width(9.dp))
+                    CircleAction(
+                        icon = R.drawable.shuffle,
+                        contentDescription = stringResource(R.string.shuffle),
+                        onClick = onShuffleClick,
+                        spinOnClick = true,
+                    )
+                }
                 if (onSearchClick != null) {
                     Spacer(Modifier.width(4.dp))
                     CircleAction(
@@ -1208,6 +1238,37 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
                 indication = RemoteFocus,
             ) { expanded = !expanded },
     )
+}
+
+// the squared style's two big buttons: filled white for play, dark for shuffle
+@Composable
+private fun ClassicActionPill(label: String, icon: Int, filled: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    val ink = if (filled) Color.Black else Color.White
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .height(54.dp)
+            .clip(shape)
+            .background(if (filled) Color.White else Color(0xFF1C1C1E))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 32.dp),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = label,
+            color = ink,
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+        )
+    }
 }
 
 /** play and pause swap with a little pop, and the pill eases to the new label's width */

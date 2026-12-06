@@ -410,6 +410,7 @@
     <string name="enable_discord_rpc">Enable Rich Presence</string>
 
     <string name="about">About</string>
+    <string name="echo_fork_credit">Based on Mochy (github.com/realidkroo/mochy-music), the open source app Echo grew from.</string>
     <string name="app_version">App version</string>
 
     <string name="new_version_available">New version available</string>

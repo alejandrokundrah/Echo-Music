@@ -565,13 +565,21 @@ private fun ColumnScope.AboutSheetContent(
                         .background(MenuRowSurface)
                         .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.about_app_description),
-                    fontSize = 15.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp,
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.about_app_description),
+                        fontSize = 15.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.4).sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.echo_fork_credit),
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                    )
+                }
             }
 
             Spacer(Modifier.height(18.dp))

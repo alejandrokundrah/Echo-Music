@@ -139,21 +139,27 @@ private fun clusterItems(items: List<SettingsItem>): List<ItemCluster> {
 private fun GroupedItems(items: List<SettingsItem>) {
     val clusters = clusterItems(items)
 
-    Card(
+    // every row (with any options tucked under it) is its own rounded pill, with a small gap between pills
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)
-        ),
-        border = LookTheme.border,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        Column(modifier = Modifier.padding(vertical = 6.dp)) {
-            clusters.forEach { cluster ->
-                AnimatedVisibility(
-                    visible = cluster.parent.isVisible,
-                    enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
-                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+        clusters.forEach { cluster ->
+            AnimatedVisibility(
+                visible = cluster.parent.isVisible,
+                enter = expandVertically(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)),
+                exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+            ) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    shape = RoundedCornerShape(36.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = LookTheme.cardFill(com.mochyy.mochymusic.ui.screens.search.SearchColors.Field)
+                    ),
+                    border = LookTheme.border,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     ClusterRows(cluster)
                 }
@@ -249,16 +255,16 @@ private fun SettingsItemRow(
                 }
             }
             .clickable(enabled = item.enabled && item.onClick != null) { item.onClick?.invoke() }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         item.icon?.let { icon ->
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(44.dp)
                     .clip(com.mochyy.mochymusic.ui.theme.CircleShape)
-                    .background(Color(0xFFE5E5EA)),
+                    .background(Color(0xFF2B2B2F)),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -274,16 +280,16 @@ private fun SettingsItemRow(
                                 painter = icon,
                                 contentDescription = null,
                                 tint = if (!item.enabled)
-                                    Color(0xFF1C1C1E).copy(alpha = 0.38f)
+                                    Color.White.copy(alpha = 0.38f)
                                 else
-                                    Color(0xFF1C1C1E),
-                                modifier = Modifier.size(20.dp)
+                                    Color.White,
+                                modifier = Modifier.size(22.dp)
                             )
                         } else {
                             Image(
                                 painter = icon,
                                 contentDescription = null,
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(44.dp),
                                 contentScale = ContentScale.Crop
                             )
                         }
@@ -294,16 +300,16 @@ private fun SettingsItemRow(
                             painter = icon,
                             contentDescription = null,
                             tint = if (!item.enabled)
-                                Color(0xFF1C1C1E).copy(alpha = 0.38f)
+                                Color.White.copy(alpha = 0.38f)
                             else
-                                Color(0xFF1C1C1E),
-                            modifier = Modifier.size(16.dp)
+                                Color.White,
+                            modifier = Modifier.size(22.dp)
                         )
                     } else {
                         Image(
                             painter = icon,
                             contentDescription = null,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(44.dp),
                             contentScale = ContentScale.Crop
                         )
                     }
@@ -324,7 +330,7 @@ private fun SettingsItemRow(
             }
             val titleColor = when {
                 !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
+                style == SettingsGroupStyle.Grouped -> Color.White
                 else -> MaterialTheme.colorScheme.onSurface
             }
             ProvideTextStyle(titleBaseStyle.copy(color = titleColor)) {
