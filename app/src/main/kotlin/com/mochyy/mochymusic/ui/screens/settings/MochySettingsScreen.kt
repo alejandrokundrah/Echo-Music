@@ -96,6 +96,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     val glassState = remember { GlassState() }
 
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
+    val (username) = rememberPreference(com.mochyy.mochymusic.constants.UsernameKey, "")
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     var isSearchFocused by remember { mutableStateOf(false) }
@@ -308,6 +309,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
                         return@Column
                     }
+                    SettingsProfileHero(
+                        imageUrl = profilePicUri.ifBlank { null },
+                        name = username,
+                        onClick = {
+                            if (!navController.popBackStack("settings", inclusive = false)) navController.navigateToTab("settings")
+                        },
+                    )
                     RecommendedCard(recommendations = recommendations, open = open)
 
                     // a build without the module feed (most forks) has no store to open
@@ -504,8 +512,8 @@ internal fun CategoryBubble(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(76.dp)
+            .clip(RoundedCornerShape(38.dp))
             .background(if (selected) SelectedBubbleColor else BubbleColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -517,7 +525,7 @@ internal fun CategoryBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(IconBgColor),
                 contentAlignment = Alignment.Center
@@ -526,7 +534,7 @@ internal fun CategoryBubble(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -536,6 +544,30 @@ internal fun CategoryBubble(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
                 color = Color.White,
+            )
+        }
+    }
+}
+
+// big round picture with the name under it, above the list of categories
+@Composable
+private fun SettingsProfileHero(imageUrl: String?, name: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SearchAvatar(imageUrl = imageUrl, onClick = onClick, size = 108.dp)
+        if (name.isNotBlank()) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = name,
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                color = Color.White,
+                maxLines = 1,
             )
         }
     }

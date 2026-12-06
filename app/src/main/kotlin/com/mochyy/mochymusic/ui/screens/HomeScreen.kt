@@ -1910,6 +1910,23 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(vertical = 4.dp)
                         ) {
+                            // round search button beside the avatar, opens the search tab
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF1C1C1E))
+                                    .clickable { navController.navigateToTab(com.mochyy.mochymusic.ui.screens.Screens.Search.route) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.search_outline),
+                                    contentDescription = stringResource(R.string.search),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
             val avatarBoundsModifier = Modifier
                             if (profileImageUrl != null) {
                                 AsyncImage(

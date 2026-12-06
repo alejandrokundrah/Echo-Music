@@ -1,4 +1,5 @@
 // App.kt
+// Echo's application class, carried over from Mochy Music (realidkroo), which Echo was forked from
 
 package com.mochyy.mochymusic
 

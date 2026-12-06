@@ -1,3 +1,4 @@
+// Build setup inherited from Mochy Music by realidkroo (github.com/realidkroo/mochy-music), the project Echo is built on top of
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
