@@ -93,7 +93,7 @@ import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
-// backing state for a popup sheet stack, three composition local copies exist so menus, info pages and overlays like donate don't fight over one showing slot
+// backing state for a popup sheet stack, three composition local copies exist so menus, info pages and overlays don't fight over one showing slot
 @Stable
 class PopupSheetState {
     internal val frames: SnapshotStateList<Frame> = mutableStateListOf()
@@ -244,7 +244,7 @@ class PopupSheetHandle internal constructor(
     }
 }
 
-// old names from before the popups were unified, the song and playlist menus, info pages and overlays like donate still use them
+// old names from before the popups were unified, the song and playlist menus, info pages and overlays still use them
 typealias MenuState = PopupSheetState
 typealias BottomSheetPageState = PopupSheetState
 typealias ZoomOutOverlayState = PopupSheetState

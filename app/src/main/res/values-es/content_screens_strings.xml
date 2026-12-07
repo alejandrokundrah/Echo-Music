@@ -100,14 +100,6 @@
     <string name="suggestion_selected_desc">Seleccionado</string>
 
     <!-- Hoja de donaciones -->
-    <string name="donate_dismiss_button">No, gracias</string>
-    <string name="donate_thank_you_title">¡Arigatou! :3</string>
-    <string name="donate_subtitle">¡Aquí tienes una forma de apoyarnos y donar!</string>
-    <string name="donate_kofi">Apóyanos en Ko-fi</string>
-    <string name="donate_sociabuzz">Apóyanos en SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Recomendado para países de Sudamérica y Latinoamérica</string>
-    <string name="donate_buymeacoffee">Apóyanos en Buy Me a Coffee</string>
-    <string name="donate_note">Tu donación, sin importar cuán pequeña sea, ¡siempre nos será de gran ayuda! :3</string>
 
     <!-- Pantalla de Álbum -->
     <string name="album_more_by_artist">Más de %1$s</string>

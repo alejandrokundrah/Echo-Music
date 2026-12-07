@@ -48,9 +48,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.core.updater.InstagramUrl
 import com.mochyy.mochymusic.core.updater.ThreadsUrl
-import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.screens.donate.showDonateSheet
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.utils.SoftBlurTransformation
@@ -63,8 +61,6 @@ internal data class DevPerson(
     val name: String,
     val bio: String,
     @DrawableRes val avatar: Int,
-    /** the main dev takes donations, the donate section only shows for them */
-    val takesDonations: Boolean = false,
     val socials: List<DevSocial> = emptyList(),
 )
 
@@ -73,7 +69,6 @@ internal val DevPeople = listOf(
         name = "idkroo",
         bio = "ui ux guy here uhh idk what to write here, pls star the repo",
         avatar = R.drawable.frame_51_3,
-        takesDonations = true,
         socials = listOf(
             DevSocial("Instagram", InstagramUrl),
             DevSocial("Discord", DiscordUrl),
@@ -140,14 +135,8 @@ internal fun DevProfilePage(
                 Rule()
             }
 
-            if (person.takesDonations || person.socials.isNotEmpty()) {
+            if (person.socials.isNotEmpty()) {
                 Column(Modifier.rise(2).padding(top = 22.dp)) {
-                    if (person.takesDonations) {
-                        val popup = LocalZoomOutOverlayState.current
-                        SectionTitle("Donate")
-                        DevLinkRow("Donate me!") { popup.showDonateSheet() }
-                        Spacer(Modifier.height(14.dp))
-                    }
                     if (person.socials.isNotEmpty()) {
                         val context = LocalContext.current
                         SectionTitle("Socials")

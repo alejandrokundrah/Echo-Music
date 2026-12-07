@@ -87,14 +87,6 @@
     <string name="suggestion_system_default">Sistem varsayılanı</string>
     <string name="suggestion_countries_regions">Ülkeler ve bölgeler</string>
     <string name="suggestion_selected_desc">Seçili</string>
-    <string name="donate_dismiss_button">ne yani istemiyorum ki</string>
-    <string name="donate_thank_you_title">Arigatou! :3</string>
-    <string name="donate_subtitle">Bize destek olmanın ve bağış yapmanın bir yolu!</string>
-    <string name="donate_kofi">Ko-fi\'da bizi destekle</string>
-    <string name="donate_sociabuzz">SociaBuzz\'da bizi destekle</string>
-    <string name="donate_sociabuzz_desc">Bazı Güneydoğu Asya ve Latin Amerika ülkeleri için önerilir</string>
-    <string name="donate_buymeacoffee">Buy Me a Coffee\'da bizi destekle</string>
-    <string name="donate_note">bağışın, ne kadar küçük olursa olsun, bizim için her zaman çok çok faydalı olacak :3</string>
     <string name="album_more_by_artist">%1$s tarafından daha fazla</string>
     <string name="album_more_by_this_artist">Bu sanatçıdan daha fazla</string>
     <string name="album_other_versions">Diğer sürümler</string>

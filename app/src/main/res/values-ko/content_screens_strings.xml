@@ -87,14 +87,6 @@
     <string name="suggestion_system_default">시스템 기본값</string>
     <string name="suggestion_countries_regions">국가 및 지역</string>
     <string name="suggestion_selected_desc">선택됨</string>
-    <string name="donate_dismiss_button">아니요, 후원하지 않을래요</string>
-    <string name="donate_thank_you_title">감사합니다! :3</string>
-    <string name="donate_subtitle">다음 방법으로 저희를 후원할 수 있습니다!</string>
-    <string name="donate_kofi">Ko-fi에서 후원하기</string>
-    <string name="donate_sociabuzz">SociaBuzz에서 후원하기</string>
-    <string name="donate_sociabuzz_desc">일부 동남아시아 및 중남미 국가에 권장</string>
-    <string name="donate_buymeacoffee">Buy Me a Coffee에서 후원하기</string>
-    <string name="donate_note">작은 후원도 저희에게 큰 도움이 됩니다 :3</string>
     <string name="album_more_by_artist">%1$s의 다른 작품</string>
     <string name="album_more_by_this_artist">이 아티스트의 다른 작품</string>
     <string name="album_other_versions">다른 버전</string>
