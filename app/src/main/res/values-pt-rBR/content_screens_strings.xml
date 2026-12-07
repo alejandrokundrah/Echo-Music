@@ -99,16 +99,6 @@
     <string name="suggestion_countries_regions">Países e regiões</string>
     <string name="suggestion_selected_desc">Selecionado</string>
 
-    <!-- Donate Sheet -->
-    <string name="donate_dismiss_button">não, obrigado</string>
-    <string name="donate_thank_you_title">Arigatou! :3</string>
-    <string name="donate_subtitle">Veja como apoiar e fazer uma doação!</string>
-    <string name="donate_kofi">Apoiar pelo Ko-fi</string>
-    <string name="donate_sociabuzz">Apoiar pelo SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Recomendado para alguns países do Sudeste Asiático e da América Latina</string>
-    <string name="donate_buymeacoffee">Apoiar pelo Buy Me a Coffee</string>
-    <string name="donate_note">sua doação, por menor que seja, será sempre muito útil para nós :3</string>
-
     <!-- Album Screen -->
     <string name="album_more_by_artist">Mais de %1$s</string>
     <string name="album_more_by_this_artist">Mais deste artista</string>
