@@ -218,7 +218,7 @@
     <string name="module_browser_get">Get</string>
     <string name="settings_module_store">Module Store</string>
     <string name="module_store_welcome_title">Welcome to Module Store!</string>
-    <string name="module_store_welcome_body">Hello %1$s, welcome! We want to make Mochy better and easier to use, so we made a place to find modules from the community. There\'s one catch: you\'ll need to be in our Discord to use it. Before you go on, have a read of the terms below, including what we take from your Discord account.</string>
+    <string name="module_store_welcome_body">Hello %1$s, welcome! We want to make Echo better and easier to use, so we made a place to find modules from the community. There\'s one catch: you\'ll need to be in our Discord to use it. Before you go on, have a read of the terms below, including what we take from your Discord account.</string>
     <string name="module_store_welcome_there">there</string>
     <string name="module_store_terms_intro">By using the Module Store, you agree to the following.</string>
     <string-array name="module_store_terms">
