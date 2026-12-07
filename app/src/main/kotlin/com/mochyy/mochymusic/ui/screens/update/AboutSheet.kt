@@ -610,8 +610,8 @@ private fun ColumnScope.AboutSheetContent(
                         .padding(vertical = 6.dp),
             ) {
                 PersonRow(
-                    name = EchoMaintainer,
-                    subtitle = null,
+                    name = "Alejandro Kundrah",
+                    subtitle = EchoMaintainer,
                     avatarUrl = githubAvatarUrl(EchoMaintainer),
                     showArrow = false,
                     onClick = { context.openUrl("https://github.com/$EchoMaintainer") },
