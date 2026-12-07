@@ -36,7 +36,7 @@ fun ImportProvidersScreen(
     // some file managers label .csv as text/plain or octet-stream, so don't filter too hard
     val backupPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) viewModel.loadFile(uri, sourceLabel = "Mochy backup")
+            if (uri != null) viewModel.loadFile(uri, sourceLabel = "Echo backup")
         }
 
     SubSettingsScaffold(
@@ -89,7 +89,7 @@ fun ImportProvidersScreen(
                 listOf(
                     SettingsItem(
                         title = { Text(stringResource(R.string.import_mochy_backup_title)) },
-                        highlightKey = "Mochy backup",
+                        highlightKey = "Echo backup",
                         icon = painterResource(R.drawable.backup),
                         iconShape = CircleShape,
                         onClick = {
