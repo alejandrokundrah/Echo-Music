@@ -23,8 +23,12 @@ const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
 // dev spaces hides the discord row while this is blank
 const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
 
+// where app updates come from: Echo's own releases. GithubOwner and GithubRepo above still point at Mochy
+const val UpdateOwner = "alejandrokundrah"
+const val UpdateRepo = "Echo-Music"
+
 private const val ReleasesApi =
-    "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
+    "https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases?per_page=20"
 
 data class GithubRelease(
     val title: String,
@@ -223,7 +227,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                             tag = tag,
                             version = displayVersion,
                             body = release.optString("body").orEmpty(),
-                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "$GithubRepoUrl/releases" },
+                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "https://github.com/$UpdateOwner/$UpdateRepo/releases" },
                             apkUrl = apkUrl,
                             apkName = apkName,
                             apkSizeBytes = apkSize,

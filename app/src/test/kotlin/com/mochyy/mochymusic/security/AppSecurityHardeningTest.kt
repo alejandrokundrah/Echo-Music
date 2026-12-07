@@ -172,16 +172,17 @@ class AppSecurityHardeningTest {
 
     @Test
     fun apkVerifierUrlAllowlistAndSafeFilename() {
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
+        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://github.com/alejandrokundrah/Echo-Music/releases/download/v8.4.0/mochy.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://github.com/realidkroo/Mochy-Music/releases/download/v10.0.0/mochy.apk"))
         assertTrue(ApkVerifier.isAllowedUpdateUrl("https://objects.githubusercontent.com/github-production-release-asset/mochy.apk"))
         assertTrue(ApkVerifier.isAllowedUpdateUrl("https://release-assets.githubusercontent.com/abc/mochy.apk"))
 
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("http://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("http://github.com/alejandrokundrah/Echo-Music/releases/download/v8.4.0/mochy.apk"))
         assertFalse(ApkVerifier.isAllowedUpdateUrl("https://github.com/attacker/Mochy-Music/releases/download/v9.0/evil.apk"))
         assertFalse(ApkVerifier.isAllowedUpdateUrl("https://evil.example/mochy.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://user:pass@github.com/realidkroo/Mochy-Music/releases/download/v1/a.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/realidkroo/Mochy-Music/workflows/nightly.yml/main/app.zip"))
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/realidkroo/Mochy-Music/workflows/nightly.yml/main/app.zip", allowNightlyLink = true))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://user:pass@github.com/alejandrokundrah/Echo-Music/releases/download/v1/a.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/alejandrokundrah/Echo-Music/workflows/nightly.yml/main/app.zip"))
+        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/alejandrokundrah/Echo-Music/workflows/nightly.yml/main/app.zip", allowNightlyLink = true))
 
         assertTrue(ApkVerifier.isSafeExternalWebUrl("https://github.com/realidkroo/Mochy-Music/releases"))
         assertFalse(ApkVerifier.isSafeExternalWebUrl("http://github.com/realidkroo/Mochy-Music/releases"))

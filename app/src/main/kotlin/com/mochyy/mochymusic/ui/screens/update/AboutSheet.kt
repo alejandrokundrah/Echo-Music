@@ -103,6 +103,8 @@ private const val Gpl2Asset = "licenses/gpl-2.0.txt"
 private const val Lgpl21Asset = "licenses/lgpl-2.1.txt"
 private const val Ofl11Asset = "licenses/ofl-1.1.txt"
 private const val ThirdPartyNoticesAsset = "licenses/third_party_notices.txt"
+private const val EchoMaintainer = "alejandrokundrah"
+private const val EchoRepoUrl = "https://github.com/$EchoMaintainer/Echo-Music"
 private val LicenseParagraphSplit = Regex("\\r?\\n\\r?\\n")
 
 @Immutable
@@ -490,7 +492,7 @@ private fun ColumnScope.AboutSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "MOCHY $installed",
+            text = "ECHO $installed",
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -592,7 +594,27 @@ private fun ColumnScope.AboutSheetContent(
                 )
                 AboutPillRow(
                     text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
+                    onClick = { context.openUrl(EchoRepoUrl) },
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionHeader(stringResource(R.string.about_echo_maintainer))
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(MenuRowSurface)
+                        .padding(vertical = 6.dp),
+            ) {
+                PersonRow(
+                    name = EchoMaintainer,
+                    subtitle = null,
+                    avatarUrl = githubAvatarUrl(EchoMaintainer),
+                    showArrow = false,
+                    onClick = { context.openUrl("https://github.com/$EchoMaintainer") },
                 )
             }
 
