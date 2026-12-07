@@ -126,8 +126,8 @@
     <string name="customise_icons">Icons</string>
     <string name="customise_icons_caption">Your home screen can take a few seconds to show the new icon. Opening Echo from it starts from that icon too.</string>
     <string name="app_icon_family_mark">Echo</string>
-    <string name="app_icon_family_outline">Mochy outline</string>
-    <string name="app_icon_family_anime">Anime Mochy</string>
+    <string name="app_icon_family_outline">Echo outline</string>
+    <string name="app_icon_family_anime">Anime Echo</string>
     <string name="app_icon_default">Default</string>
     <string name="app_icon_white">White</string>
     <string name="app_icon_black">Black</string>
@@ -138,10 +138,10 @@
     <string name="app_icon_outline_black">Black</string>
     <string name="app_icon_outline_material">Material u</string>
     <string name="app_icon_outline_transparent">Transparent</string>
-    <string name="app_icon_anime_white">Mochy white</string>
-    <string name="app_icon_anime_dark">Mochy dark</string>
-    <string name="app_icon_anime_material">Mochy material u</string>
-    <string name="app_icon_anime_transparent">Mochy transparent</string>
+    <string name="app_icon_anime_white">Echo white</string>
+    <string name="app_icon_anime_dark">Echo dark</string>
+    <string name="app_icon_anime_material">Echo material u</string>
+    <string name="app_icon_anime_transparent">Echo transparent</string>
     <string name="customise_icons_show_all">Show all icons</string>
     <string name="customise_icons_show_less">Show fewer icons</string>
     <string name="app_icon_customize">Customize</string>

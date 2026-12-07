@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import com.mochyy.mochymusic.LocalGlassState
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -165,7 +167,7 @@ class TabOwnership(private val navigationItems: List<Screens>) {
 }
 
 /** The bar itself, a stadium the mini player's 64dp matches. */
-internal val NavBarHeight = 64.dp
+internal val NavBarHeight = 74.dp
 internal val NavBarShape by squarable { RoundedCornerShape(50) }
 
 /** How bright an unlit tab's icon is. */
@@ -318,10 +320,27 @@ internal fun RowScope.NavTab(
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (screen == Screens.Library) {
-            LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
-        } else {
-            TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
+        androidx.compose.foundation.layout.Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            if (screen == Screens.Library) {
+                LibraryDownloadIcon { TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value } }
+            } else {
+                TabIcons(screen, unlitIcon, litIcon, iconSize) { lit.value }
+            }
+            // the tab's name under its icon, brighter while the tab is lit
+            androidx.compose.material3.Text(
+                text = stringResource(screen.titleId),
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(top = 3.dp)
+                    .graphicsLayer { alpha = 0.55f + 0.45f * lit.value },
+            )
         }
     }
 }

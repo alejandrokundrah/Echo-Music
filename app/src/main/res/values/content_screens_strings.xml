@@ -5,9 +5,9 @@
     <string name="about_mochy_music_version">Echo Music | %1$s</string>
     <string name="about_app_description">Echo Music is a music app but\nkinda cool.</string>
     <string name="about_actions">Actions</string>
-    <string name="about_support_me">Support Mochy\'s developer \u2192</string>
+    <string name="about_support_me">Support Echo\'s developer \u2192</string>
     <string name="about_github">Echo Music github \u2192</string>
-    <string name="about_meet_lead_dev">Meet Mochy\'s lead devs</string>
+    <string name="about_meet_lead_dev">Meet Echo\'s lead devs</string>
     <string name="about_we_wont_exist">We wont exist without these guys</string>
     <string name="about_and_more">And more \u2192</string>
     <string name="about_license">License</string>
@@ -17,7 +17,7 @@
     <string name="about_license_loading">Loading license text…</string>
     <string name="about_license_open_online">View on GitHub \u2192</string>
     <string name="about_license_failed">Couldn\'t read the bundled license file.</string>
-    <string name="about_cool_contributors">Mochy contributors</string>
+    <string name="about_cool_contributors">Echo contributors</string>
     <string name="about_echo_maintainer">Echo maintainer</string>
     <string name="about_credits">Credits</string>
 

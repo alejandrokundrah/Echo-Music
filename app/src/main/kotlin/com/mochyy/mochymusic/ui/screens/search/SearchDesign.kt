@@ -92,7 +92,7 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 val SearchHorizontalPadding = 24.dp
 
-val SearchFieldHeight = 48.dp
+val SearchFieldHeight = 54.dp
 
 val AvatarSize = 36.dp
 
@@ -101,8 +101,8 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field: Color get() = LookTheme.cardFill(Color(0xFF141416))
-    val FieldFocused: Color get() = LookTheme.cardFill(Color(0xFF1E1E21))
+    val Field: Color get() = LookTheme.cardFill(Color(0xFF1C1C1E))
+    val FieldFocused: Color get() = LookTheme.cardFill(Color(0xFF28282B))
     val Tile: Color get() = LookTheme.cardFill(Color(0xFF121214))
     val TileHigh: Color get() = LookTheme.cardFill(Color(0xFF1C1C1F))
     val Divider: Color get() = LookTheme.line ?: Color(0xFF232326)
@@ -496,7 +496,7 @@ fun SearchField(
             if (value.text.isEmpty()) {
                 Text(
                     text = placeholder,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 17.sp),
                     color = SearchColors.Placeholder,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -508,7 +508,7 @@ fun SearchField(
                     onValueChange = onValueChange,
                     singleLine = true,
                     textStyle = LocalTextStyle.current.merge(
-                        TextStyle(color = SearchColors.Primary, fontSize = 15.sp)
+                        TextStyle(color = SearchColors.Primary, fontSize = 17.sp)
                     ),
                     cursorBrush = SolidColor(SearchColors.Primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

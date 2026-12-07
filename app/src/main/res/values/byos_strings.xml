@@ -16,7 +16,7 @@
     <string name="modules_pack_community">Community pack</string>
     <string name="modules_pack_preinstalled">Preinstalled</string>
     <string name="modules_pack_trust_title">Install community pack?</string>
-    <string name="modules_pack_trust_body">This .mochypck isn\'t signed with Mochy\'s key. Its code runs in a locked sandbox, away from your files, logins and keys, but it still sees what Mochy asks it, like the songs you search for. Only add packs from people you trust.</string>
+    <string name="modules_pack_trust_body">This .mochypck isn\'t signed with Echo\'s key. Its code runs in a locked sandbox, away from your files, logins and keys, but it still sees what Echo asks it, like the songs you search for. Only add packs from people you trust.</string>
     <string name="modules_pack_fingerprint">SHA-256: %1$s</string>
     <string name="modules_pack_providers_count">%1$d providers bundled</string>
     <string name="modules_pack_invalid">That .mochypck file could not be verified: %1$s</string>
