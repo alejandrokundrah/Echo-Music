@@ -65,7 +65,7 @@ internal val DevPeople = listOf(
     DevPerson(
         name = "Alejandro",
         bio = "Developer of Echo Music, pls star the repo",
-        avatar = R.drawable.frame_51_3,
+        avatar = R.drawable.dev_alejandro,
         socials = listOf(
             DevSocial("GitHub", "https://github.com/alejandrokundrah"),
         ),
