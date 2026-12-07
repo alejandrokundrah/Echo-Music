@@ -32,7 +32,7 @@
     <string name="update_status_failed">Não foi possível verificar atualizações</string>
     <string name="update_status_offline">Sem conexão?</string>
     <string name="update_action_try_again">TENTAR NOVAMENTE</string>
-    <string name="update_install_permission_error">Permita \"Instalar apps desconhecidos\" para o Mochy e toque em Instalar aqui novamente.</string>
+    <string name="update_install_permission_error">Permita \"Instalar apps desconhecidos\" para o Echo e toque em Instalar aqui novamente.</string>
     <string name="update_back_desc">Voltar</string>
     <string name="update_changelog">Registro de alterações</string>
     <string name="update_to_be_installed">A ser instalado -</string>
