@@ -30,36 +30,7 @@ captures/
 .vscode/
 .DS_Store
 
-# Tool & AI Caches - yes im using ai please contribute so were not like alone at doing these things :3
-# got any problem with this? wel wel well sorry son i cant help you :3
-.claude/
-CLAUDE.md
-.agents/
-AGENTS.md
-# the root rule files are public on purpose, so every fork's AI reads them
-!/CLAUDE.md
-!/AGENTS.md
-.kotlin/
-assetscon/
-apk-generated/
-.build_number
 
-# Notes & plans
-plan.md
-implementation_plan.md
-transcript_*.txt
-docs/*
-!docs/index.html
-!docs/download.html
-!docs/download-desktop.html
-!docs/changelog.html
-!docs/.nojekyll
-!docs/CNAME
-!docs/robots.txt
-!docs/sitemap.xml
-!docs/assets/
-!docs/wiki/
-!docs/modules/
 
 # Logs, crash dumps & API response dumps
 *.log
