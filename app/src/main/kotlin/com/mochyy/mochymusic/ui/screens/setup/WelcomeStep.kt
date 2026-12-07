@@ -1,4 +1,4 @@
-// the first onboarding page: the mochy girl showing off her phone over drifting welcomes, a tap anywhere moves on
+// the first onboarding page: Echo the fox showing off her phone over drifting welcomes, a tap anywhere moves on
 
 package com.mochyy.mochymusic.ui.screens.setup
 
@@ -168,7 +168,7 @@ fun WelcomeStep(isHiding: Boolean, onNext: () -> Unit) {
     }
 }
 
-// the page's one clock: each frame it moves the girl, then the rings and words read the same time
+// the page's one clock: each frame it moves the fox, then the rings and words read the same time
 private class WelcomeClock {
     val seconds = mutableFloatStateOf(0f)
     val girl = GirlMotion()
@@ -228,7 +228,7 @@ private class WelcomeLayout(
     val fadeHeight: Dp,
 )
 
-// tall windows get the phone design; wide ones (tablets, foldables, landscape) put the girl on the right
+// tall windows get the phone design; wide ones (tablets, foldables, landscape) put the fox on the right
 private fun welcomeLayout(width: Dp, height: Dp): WelcomeLayout {
     val w = width.value
     val h = height.value
