@@ -65,4 +65,10 @@
     <string name="profile_your_playlists">Your playlists</string>
     <string name="profile_top_artists">Top artists</string>
     <string name="profile_top_artists_empty">The artists you play the most will show up here.</string>
+    <string name="id_card_design">Card design</string>
+    <string name="id_card_style_orbit">Orbit</string>
+    <string name="id_card_style_vinyl">Vinyl</string>
+    <string name="id_card_style_soundwave">Soundwave</string>
+    <string name="id_card_listener">LISTENER</string>
+    <string name="id_card_member">MEMBER</string>
 </resources>

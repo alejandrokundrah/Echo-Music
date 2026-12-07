@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.profile
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardStyle
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardPhotoShape
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.rememberIdCardStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -55,7 +58,6 @@ import com.mochyy.mochymusic.ui.screens.recap.lerpF
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
-import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.viewmodels.UserProfileViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -353,6 +355,7 @@ private fun FlyingParts(
     nameMaxWidth: Dp,
 ) {
     LaunchedEffect(photo) { if (photo == null) state.flyingPhotoReady = true }
+    val cardStyle = rememberIdCardStyle()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -370,7 +373,7 @@ private fun FlyingParts(
         Box(
             modifier = Modifier
                 .size(ProfilePhotoSize)
-                .graphicsLayer { flyPhoto(state) }
+                .graphicsLayer { flyPhoto(state, cardStyle) }
                 .background(ProfilePhotoGrey),
         ) {
             if (photo != null) {
@@ -413,7 +416,7 @@ private fun FlyingParts(
 private fun lead(t: Float): Float = 1f - (1f - t).pow(1.35f)
 
 /** The photo copy: from the card's circle to the page's, rising first, then settling to the left. */
-private fun GraphicsLayerScope.flyPhoto(state: ProfileMorphState) {
+private fun GraphicsLayerScope.flyPhoto(state: ProfileMorphState, cardStyle: IdCardStyle) {
     val fromPart = state.card.photo
     val toPart = state.target.photo
     val from = state.onCard(fromPart)
@@ -430,7 +433,7 @@ private fun GraphicsLayerScope.flyPhoto(state: ProfileMorphState) {
     scaleX = scale
     scaleY = scale
     transformOrigin = TransformOrigin(0f, 0f)
-    shape = CircleShape
+    shape = idCardPhotoShape(cardStyle, t)
     clip = true
 }
 
