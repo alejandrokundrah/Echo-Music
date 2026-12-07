@@ -159,8 +159,8 @@ da capa</string>
     <string name="customise_icons">Ícones</string>
     <string name="customise_icons_caption">A tela inicial pode levar alguns segundos para exibir o novo ícone. Abrir o Echo por ele também fará com que o aplicativo inicie com esse ícone.</string>
     <string name="app_icon_family_mark">Echo</string>
-    <string name="app_icon_family_outline">Mochy contornado</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="app_icon_family_outline">Echo contornado</string>
+    <string name="app_icon_family_anime">Echo anime</string>
     <string name="app_icon_default">Padrão</string>
     <string name="app_icon_white">Branco</string>
     <string name="app_icon_black">Preto</string>
@@ -171,10 +171,10 @@ da capa</string>
     <string name="app_icon_outline_black">Preto</string>
     <string name="app_icon_outline_material">Material U</string>
     <string name="app_icon_outline_transparent">Transparente</string>
-    <string name="app_icon_anime_white">Mochy branco</string>
-    <string name="app_icon_anime_dark">Mochy escuro</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy transparente</string>
+    <string name="app_icon_anime_white">Echo branco</string>
+    <string name="app_icon_anime_dark">Echo escuro</string>
+    <string name="app_icon_anime_material">Echo Material U</string>
+    <string name="app_icon_anime_transparent">Echo transparente</string>
     <string name="customise_icons_show_all">Mostrar todos os ícones</string>
     <string name="customise_icons_show_less">Mostrar menos ícones</string>
     <string name="app_icon_customize">Personalizar</string>

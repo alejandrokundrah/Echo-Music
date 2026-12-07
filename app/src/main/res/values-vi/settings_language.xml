@@ -100,8 +100,8 @@
     <string name="customise_cover_rounding">Bo góc\nảnh bìa</string>
     <string name="customise_icons">Biểu tượng</string>
     <string name="customise_icons_caption">Màn hình chính có thể mất vài giây để hiện biểu tượng mới. Mở Echo từ đó cũng sẽ bắt đầu với biểu tượng ấy.</string>
-    <string name="app_icon_family_outline">Mochy viền</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="app_icon_family_outline">Echo viền</string>
+    <string name="app_icon_family_anime">Echo anime</string>
     <string name="app_icon_default">Mặc định</string>
     <string name="app_icon_white">Trắng</string>
     <string name="app_icon_black">Đen</string>
@@ -110,9 +110,9 @@
     <string name="app_icon_outline_white">Trắng</string>
     <string name="app_icon_outline_black">Đen</string>
     <string name="app_icon_outline_transparent">Trong suốt</string>
-    <string name="app_icon_anime_white">Mochy trắng</string>
-    <string name="app_icon_anime_dark">Mochy tối</string>
-    <string name="app_icon_anime_transparent">Mochy trong suốt</string>
+    <string name="app_icon_anime_white">Echo trắng</string>
+    <string name="app_icon_anime_dark">Echo tối</string>
+    <string name="app_icon_anime_transparent">Echo trong suốt</string>
     <string name="customise_icons_show_all">Hiện tất cả biểu tượng</string>
     <string name="customise_icons_show_less">Hiện ít biểu tượng hơn</string>
     <string name="app_icon_customize">Tùy chỉnh</string>

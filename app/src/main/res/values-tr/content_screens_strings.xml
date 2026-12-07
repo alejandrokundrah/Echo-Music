@@ -4,14 +4,14 @@
     <string name="about_mochy_music_version">Echo Music | %1$s</string>
     <string name="about_app_description">Echo Music bir müzik uygulaması ama\nbiraz da havalı.</string>
     <string name="about_actions">Eylemler</string>
-    <string name="about_support_me">Mochy geliştiricisini destekle →</string>
+    <string name="about_support_me">Echo geliştiricisini destekle →</string>
     <string name="about_github">Echo Music github →</string>
-    <string name="about_meet_lead_dev">Mochy\'nin baş geliştiricileriyle tanış</string>
+    <string name="about_meet_lead_dev">Echo\'nin baş geliştiricileriyle tanış</string>
     <string name="about_we_wont_exist">Onlar olmasaydı var olamazdık</string>
     <string name="about_and_more">Ve daha fazlası →</string>
     <string name="about_license">Lisans</string>
     <string name="about_more_license">Lisans hakkında daha fazla</string>
-    <string name="about_cool_contributors">Mochy\'ye katkıda bulunanlar</string>
+    <string name="about_cool_contributors">Echo\'ye katkıda bulunanlar</string>
     <string name="about_echo_maintainer">Echo sorumlusu</string>
     <string name="about_credits">Katkılar</string>
     <string name="update_actions">Eylemler</string>

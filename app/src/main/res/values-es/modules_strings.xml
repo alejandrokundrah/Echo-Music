@@ -171,13 +171,13 @@
     <string name="module_browser_by_version">por %1$s · %2$s</string>
     <string name="module_browser_account">Sesión iniciada como %1$s</string>
     <string name="module_browser_sign_in_title">Iniciar sesión con Discord</string>
-    <string name="module_browser_sign_in_body">Estos módulos provienen de Mochy\'s Bar en Discord. Inicia sesión para verlos.</string>
+    <string name="module_browser_sign_in_body">Estos módulos provienen de Echo\'s Bar en Discord. Inicia sesión para verlos.</string>
     <string name="module_browser_sign_in">Iniciar sesión con Discord</string>
     <string name="module_browser_no_browser">No se encontró un navegador para iniciar sesión.</string>
-    <string name="module_browser_join_title">Únete primero a Mochy\'s Bar</string>
-    <string name="module_browser_join_body">Aún no estás en el servidor Mochy\'s Bar.</string>
-    <string name="module_browser_join_body_named">Sesión iniciada como %1$s, pero no estás en el servidor Mochy\'s Bar.</string>
-    <string name="module_browser_join">Unirse a Mochy\'s Bar</string>
+    <string name="module_browser_join_title">Únete primero a Echo\'s Bar</string>
+    <string name="module_browser_join_body">Aún no estás en el servidor Echo\'s Bar.</string>
+    <string name="module_browser_join_body_named">Sesión iniciada como %1$s, pero no estás en el servidor Echo\'s Bar.</string>
+    <string name="module_browser_join">Unirse a Echo\'s Bar</string>
     <string name="module_browser_check_again">Ya me uní, comprobar de nuevo</string>
     <string name="module_browser_warming">Cargando la tienda de módulos por primera vez…</string>
     <string name="module_browser_offline">No se pudo conectar a la tienda de módulos.</string>
@@ -185,7 +185,7 @@
     <string name="module_browser_not_set_up">La tienda de módulos no está disponible en esta versión.</string>
     <string name="module_browser_nothing">Nada por aquí coincide aún.</string>
     <string name="module_browser_fetch_failed">No se pudo descargar %1$s.</string>
-    <string name="module_browser_locked_note">%1$s es un módulo especial. Consíguelo en Mochy\'s Bar.</string>
+    <string name="module_browser_locked_note">%1$s es un módulo especial. Consíguelo en Echo\'s Bar.</string>
     <string name="module_browser_sign_out">Cerrar sesión en la tienda</string>
     <string name="module_store_best">Lo mejor de la comunidad</string>
     <string name="module_store_categories">Categorías</string>
@@ -215,12 +215,12 @@
     <string name="module_store_next">Siguiente</string>
     <string name="module_store_read_first">Lee hasta el final para continuar</string>
     <string name="module_store_fork_title">Estás usando un fork</string>
-    <string name="module_store_fork_body">Esta versión de Mochy no es una compilación oficial.</string>
+    <string name="module_store_fork_body">Esta versión de Echo no es una compilación oficial.</string>
     <string name="module_store_fork_users_title">Lo que esto significa para ti</string>
     <string name="module_store_fork_users">No puedes abrir la Tienda de Módulos en esta versión. Todo lo demás funciona normalmente.</string>
-    <string name="module_store_fork_devs_title">¿Creando tu propia versión de Mochy?</string>
+    <string name="module_store_fork_devs_title">¿Creando tu propia versión de Echo?</string>
     <string name="module_store_fork_devs">La tienda solo responde a compilaciones oficiales con firmas autorizadas.</string>
-    <string name="module_store_fork_get">Obtener Mochy oficial</string>
+    <string name="module_store_fork_get">Obtener Echo oficial</string>
     <string name="experimental_simulate_fork_title">Simular ser un fork</string>
     <string name="experimental_simulate_fork_desc">La tienda tratará este dispositivo como un fork para pruebas.</string>
     <string name="module_store_update_title">Hay una actualización</string>
@@ -242,7 +242,7 @@
 
     <string name="module_page_play">Reproducir</string>
     <string name="module_page_shuffle">Aleatorio</string>
-    <string name="module_page_original">Abrir página de Mochy</string>
+    <string name="module_page_original">Abrir página de Echo</string>
     <string name="module_page_use_player">Usar este reproductor</string>
     <string name="module_page_more_songs">Mostrar más</string>
     <string name="module_page_no_player">Activa este módulo para ver su reproductor aquí.</string>

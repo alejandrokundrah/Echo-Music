@@ -177,20 +177,20 @@
     <string name="module_browser_by_version">제작: %1$s · %2$s</string>
     <string name="module_browser_account">%1$s 계정으로 로그인됨</string>
     <string name="module_browser_sign_in_title">Discord로 로그인</string>
-    <string name="module_browser_sign_in_body">이 모듈은 Discord의 Mochy\'s Bar에서 제공합니다. 모듈을 보려면 로그인하고 서버에 참여해야 합니다.</string>
+    <string name="module_browser_sign_in_body">이 모듈은 Discord의 Echo\'s Bar에서 제공합니다. 모듈을 보려면 로그인하고 서버에 참여해야 합니다.</string>
     <string name="module_browser_sign_in">Discord로 로그인</string>
     <string name="module_browser_no_browser">로그인할 브라우저를 열지 못했습니다.</string>
-    <string name="module_browser_join_title">먼저 Mochy\'s Bar에 참여하세요</string>
-    <string name="module_browser_join_body">아직 Mochy\'s Bar에 참여하지 않았습니다. 참여한 뒤 돌아와 다시 확인하세요.</string>
-    <string name="module_browser_join_body_named">%1$s 계정으로 로그인했지만 아직 Mochy\'s Bar에 참여하지 않았습니다. 참여한 뒤 돌아와 다시 확인하세요.</string>
-    <string name="module_browser_join">Mochy\'s Bar 참여</string>
+    <string name="module_browser_join_title">먼저 Echo\'s Bar에 참여하세요</string>
+    <string name="module_browser_join_body">아직 Echo\'s Bar에 참여하지 않았습니다. 참여한 뒤 돌아와 다시 확인하세요.</string>
+    <string name="module_browser_join_body_named">%1$s 계정으로 로그인했지만 아직 Echo\'s Bar에 참여하지 않았습니다. 참여한 뒤 돌아와 다시 확인하세요.</string>
+    <string name="module_browser_join">Echo\'s Bar 참여</string>
     <string name="module_browser_check_again">참여했어요. 다시 확인</string>
-    <string name="module_browser_warming">탐색기가 Mochy\'s Bar를 처음 읽고 있습니다. 잠시 기다려 주세요.</string>
+    <string name="module_browser_warming">탐색기가 Echo\'s Bar를 처음 읽고 있습니다. 잠시 기다려 주세요.</string>
     <string name="module_browser_offline">모듈 탐색기에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도하세요.</string>
     <string name="module_browser_try_again">다시 시도</string>
     <string name="module_browser_not_set_up">이 빌드에는 모듈 탐색기가 아직 설정되지 않았습니다.</string>
     <string name="module_browser_nothing">아직 일치하는 항목이 없습니다.</string>
     <string name="module_browser_fetch_failed">%1$s을(를) 다운로드하지 못했습니다. 잠시 후 다시 시도하세요.</string>
-    <string name="module_browser_locked_note">%1$s은(는) 유료 모듈입니다. Mochy\'s Bar에서 구매한 뒤 돌아와 추가하세요.</string>
+    <string name="module_browser_locked_note">%1$s은(는) 유료 모듈입니다. Echo\'s Bar에서 구매한 뒤 돌아와 추가하세요.</string>
     <string name="module_browser_sign_out">탐색기에서 로그아웃</string>
 </resources>
