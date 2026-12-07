@@ -12,23 +12,19 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val GithubOwner = "realidkroo"
-const val GithubRepo = "Mochy-Music"
+const val GithubOwner = "alejandrokundrah"
+const val GithubRepo = "Echo-Music"
 
 const val GithubProfileUrl = "https://github.com/$GithubOwner"
 const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
-const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
-const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
 // dev spaces hides the discord row while this is blank
 const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
 
-// Echo's own socials. the ones above belong to Mochy's developer and stay on his page
 const val EchoWhatsAppUrl = "https://wa.me/message/VZNDJEINNX5LD1"
 const val EchoTikTokUrl = "https://www.tiktok.com/@vektorcreativestudio"
 const val EchoInstagramUrl = "https://www.instagram.com/vektor_creative_studio"
 
-// where app updates come from: Echo's own releases. GithubOwner and GithubRepo above still point at Mochy
+// where app updates come from: Echo's own releases
 const val UpdateOwner = "alejandrokundrah"
 const val UpdateRepo = "Echo-Music"
 
@@ -159,7 +155,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
             connectTimeout = 12_000
             readTimeout = 12_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "mochy-android")
+            setRequestProperty("User-Agent", "echo-android")
         }
         val json = connection.inputStream.bufferedReader().use { it.readText() }
         val releases = JSONArray(json)

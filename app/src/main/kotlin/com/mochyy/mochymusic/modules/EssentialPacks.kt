@@ -172,7 +172,7 @@ class EssentialPacks @Inject constructor(
     }
 
     companion object {
-        const val ListUrl = "https://raw.githubusercontent.com/realidkroo/Mochy-Music/main/modules/essentials.json"
+        const val ListUrl = "https://raw.githubusercontent.com/alejandrokundrah/Echo-Music/main/modules/essentials.json"
         const val SignatureUrl = "$ListUrl.sig"
 
         // the public half of the key tools/essentials/sign.sh signs with; the private half never goes in the repo

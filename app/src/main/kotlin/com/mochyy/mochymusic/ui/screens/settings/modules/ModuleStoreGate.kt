@@ -1,4 +1,4 @@
-// the module store's gate: the welcome sheet with its terms for someone who hasn't signed in yet, and the page a fork gets instead of the store
+// the module store's gate: the welcome sheet with its terms for someone who hasn't signed in yet, and the placeholder shown while the store isn't open
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -45,7 +44,6 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandleHeight
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.rememberResourcePainter
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
@@ -55,7 +53,6 @@ import kotlinx.coroutines.flow.first
 /** bump it when the terms change, and everyone is asked again before their next visit */
 internal const val StoreTermsVersion = 1
 
-private const val ReleasesUrl = "https://github.com/realidkroo/Mochy-Music/releases"
 private val WelcomeSurface = Color(0xFF1E1E1E)
 private val TermsShape by squarable { RoundedCornerShape(28.dp) }
 private val ArtHeight = 210.dp
@@ -170,32 +167,19 @@ private fun StoreTerms() {
     }
 }
 
-/** what a fork sees in place of the store: what it means for someone using it, and for someone building it */
+/** the store's placeholder until it opens: a short note instead of the missing content */
 @Composable
-internal fun ForkNote(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+internal fun ComingSoonNote(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(top = 26.dp).clip(RoundedCornerShape(30.dp)).background(BrowserCard).padding(22.dp)) {
         Icon(
-            painter = painterResource(R.drawable.warning),
+            painter = painterResource(R.drawable.timer),
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(48.dp),
         )
         Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.module_store_fork_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        Text(stringResource(R.string.module_store_coming_soon_title), color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.module_store_fork_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
-        ForkPart(stringResource(R.string.module_store_fork_users_title), stringResource(R.string.module_store_fork_users))
-        ForkPart(stringResource(R.string.module_store_fork_devs_title), stringResource(R.string.module_store_fork_devs))
-        Spacer(Modifier.height(18.dp))
-        PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(ReleasesUrl) })
+        Text(stringResource(R.string.module_store_coming_soon_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
     }
-}
-
-@Composable
-private fun ForkPart(title: String, body: String) {
-    Spacer(Modifier.height(18.dp))
-    Text(title, color = Color.White, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-    Spacer(Modifier.height(4.dp))
-    Text(body, color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
 }

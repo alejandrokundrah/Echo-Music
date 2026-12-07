@@ -1,11 +1,9 @@
-// the developer playground page: what the repo did since this build, its issues, and the experimental settings
+// the developer playground page: what the repo did since this build and its issues
 
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,7 +18,6 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
-import com.mochyy.mochymusic.ui.screens.settings.CategoryBubble
 
 const val DevPlaygroundRoute = "developer_playground"
 
@@ -61,12 +58,6 @@ fun DevPlaygroundScreen(navController: NavController) {
                 settled = settled,
             )
             RepoIssuesSection(stats = stats, loading = loading, error = error, onRetry = { reload++ })
-            Spacer(Modifier.height(6.dp))
-            CategoryBubble(
-                title = stringResource(R.string.dev_experimental_settings_bubble),
-                iconRes = R.drawable.biotech,
-                onClick = { navController.navigate("experimental_settings") },
-            )
         }
     }
 }

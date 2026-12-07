@@ -66,6 +66,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.AppFonts
 import com.mochyy.mochymusic.ui.theme.BundledBbhBartle
 import com.mochyy.mochymusic.ui.theme.BundledInter
+import com.mochyy.mochymusic.ui.theme.BundledOrangeVintage
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.FontRole
 import com.mochyy.mochymusic.ui.theme.RoleFontConfig
@@ -87,7 +88,7 @@ private data class SpecimenLook(
 )
 
 private val BaseSpecimens = listOf(
-    SpecimenLook(BundledInter, FontWeight.Bold, FontStyle.Normal),
+    SpecimenLook(BundledOrangeVintage, FontWeight.Normal, FontStyle.Normal),
     SpecimenLook(FontFamily.Serif, FontWeight.Bold, FontStyle.Italic),
     SpecimenLook(FontFamily.Monospace, FontWeight.Normal, FontStyle.Normal),
     SpecimenLook(BundledInter, FontWeight.Light, FontStyle.Normal),

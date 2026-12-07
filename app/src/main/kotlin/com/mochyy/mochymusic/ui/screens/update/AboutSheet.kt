@@ -119,10 +119,10 @@ private data class ContributorEntry(
 private val LeadDevs =
     listOf(
         LeadDevEntry(
-            name = "Roo",
-            githubUser = "realidkroo",
+            name = "Alejandro",
+            githubUser = "alejandrokundrah",
             devSpaceIndex = 0,
-            fallbackAvatar = R.drawable.frame_51_3,
+            fallbackAvatar = R.drawable.dev_alejandro,
         ),
         LeadDevEntry(
             name = "key",
@@ -387,9 +387,9 @@ private val ExtraContributors =
 private val FallbackContributors =
     listOf(
         ContributorEntry(
-            login = "realidkroo",
-            avatarUrl = githubAvatarUrl("realidkroo"),
-            profileUrl = "https://github.com/realidkroo",
+            login = "alejandrokundrah",
+            avatarUrl = githubAvatarUrl("alejandrokundrah"),
+            profileUrl = "https://github.com/alejandrokundrah",
         ),
         ContributorEntry(
             login = "realkeichi",
@@ -415,7 +415,7 @@ private suspend fun fetchContributors(): List<ContributorEntry> {
                     connectTimeout = 8_000
                     readTimeout = 8_000
                     setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "mochy-android")
+                    setRequestProperty("User-Agent", "echo-android")
                 }
             try {
                 val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })

@@ -359,7 +359,7 @@ private fun TopPicksGlow(banner: String?, list: LazyListState) {
 // darkens the glow most of the way, then fades it into the page's black
 private val GlowShade = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.7f), 0.5f to Color.Black.copy(alpha = 0.86f), 1f to Color.Black)
 
-// everything that isn't the store itself: signed out, not in the server, a fork, offline and the rest, each with what to do next
+// everything that isn't the store itself: signed out, not in the server, coming soon, offline and the rest, each with what to do next
 @Composable
 private fun StoreMessage(page: FeedResult, onSignIn: () -> Unit, onRetry: () -> Unit, onJoin: (String?) -> Unit) {
     val padded = Modifier.padding(horizontal = StorePadding)
@@ -383,7 +383,7 @@ private fun StoreMessage(page: FeedResult, onSignIn: () -> Unit, onRetry: () -> 
                 onSecondary = onRetry,
             )
         }
-        FeedResult.Unofficial -> ForkNote(padded)
+        FeedResult.Unofficial -> ComingSoonNote(padded)
         FeedResult.WarmingUp -> BrowserNote(null, stringResource(R.string.module_browser_warming), padded, secondary = stringResource(R.string.module_browser_try_again), onSecondary = onRetry)
         FeedResult.Offline -> BrowserNote(null, stringResource(R.string.module_browser_offline), padded, secondary = stringResource(R.string.module_browser_try_again), onSecondary = onRetry)
         FeedResult.NotSetUp -> BrowserNote(null, stringResource(R.string.module_browser_not_set_up), padded)

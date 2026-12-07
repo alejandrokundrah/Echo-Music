@@ -153,7 +153,7 @@ fun ModuleStoreScreen(navController: NavController, post: String, viewModel: Mod
                 StoreBannerArt(module?.banner ?: module?.icon)
             }
             if (page is FeedResult.Unofficial) {
-                ForkNote(column)
+                ComingSoonNote(column)
                 return@Column
             }
             if (module == null) {

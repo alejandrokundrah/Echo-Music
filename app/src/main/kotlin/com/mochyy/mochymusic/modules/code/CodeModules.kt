@@ -55,7 +55,7 @@ internal object CodeModules {
     /** unpacks matching abi native libraries from a pack apk next to it, marking them read-only */
     fun unpackNativeLibs(apk: File, dir: File): File? = nativeLibs(apk, dir)
 
-    fun install(context: Context, key: String, apk: File, expectedId: String? = null): Loaded? {
+    fun install(context: Context, key: String, apk: File, expectedId: String? = null, trusted: Boolean = false): Loaded? {
         val stamp = System.currentTimeMillis().toString()
         val segment = safe(key)
         val folder = "$segment/$stamp"
@@ -66,7 +66,7 @@ internal object CodeModules {
             apk.copyTo(target, overwrite = true)
             apk.delete()
         }
-        val loaded = load(context, folder)
+        val loaded = load(context, folder, trusted = trusted)
         if (loaded == null || (expectedId != null && loaded.module.info.id != expectedId)) {
             loaded?.module?.close()
             dir.deleteRecursively()
@@ -75,7 +75,7 @@ internal object CodeModules {
         return loaded
     }
 
-    fun load(context: Context, folder: String): Loaded? = runCatching {
+    fun load(context: Context, folder: String, trusted: Boolean = false): Loaded? = runCatching {
         val parts = folder.split('/')
         if (parts.size != 2) return null
         val dir = ModuleSanitizer.safeChild(root(context), parts[0], parts[1]) ?: return null
@@ -83,7 +83,7 @@ internal object CodeModules {
         if (!apk.isFile) return null
         apk.setReadOnly()
         val info = context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags or PackageManager.GET_META_DATA)
-        if (!signedLikeMochy(context, info)) {
+        if (!trusted && !signedLikeMochy(context, info)) {
             Timber.tag(Tag).w("Skipping the module in $folder: not signed like Mochy")
             return null
         }

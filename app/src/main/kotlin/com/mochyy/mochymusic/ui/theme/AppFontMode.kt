@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
 internal const val FollowGlobalFontId = ""
+internal const val BuiltinOrangeVintageId = "builtin:orange_vintage"
 internal const val BuiltinInterId = "builtin:inter"
 internal const val BuiltinSystemId = "builtin:system"
 internal const val BuiltinSerifId = "builtin:serif"
@@ -41,7 +42,7 @@ internal data class RoleFontConfig(
     val italic: Boolean? = null,
 ) {
     fun isDefaultFor(role: FontRole): Boolean {
-        val defaultId = if (role == FontRole.GLOBAL) BuiltinInterId else FollowGlobalFontId
+        val defaultId = if (role == FontRole.GLOBAL) BuiltinOrangeVintageId else FollowGlobalFontId
         return fontId == defaultId && weight == RoleWeight.AUTO && italic == null
     }
 }

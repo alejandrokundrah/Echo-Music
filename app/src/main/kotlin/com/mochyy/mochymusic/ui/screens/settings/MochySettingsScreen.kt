@@ -418,6 +418,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             onClick = { open("modules") }
                         )
 
+                        CategoryBubble(
+                            title = stringResource(R.string.experimental_settings_title),
+                            iconRes = R.drawable.biotech,
+                            selected = selected == "experimental_settings",
+                            onClick = { open("experimental_settings") }
+                        )
+
                         // pages the modules that are on bring to settings, right under modules
                         com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
                     }

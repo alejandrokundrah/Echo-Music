@@ -49,6 +49,7 @@ import com.mochyy.mochymusic.modules.local.LocalModule
 import com.mochyy.mochymusic.modules.pack.InstalledPackInfo
 import com.mochyy.mochymusic.modules.pack.MochyPackManager
 import com.mochyy.mochymusic.modules.pack.PackCheckOutcome
+import com.mochyy.mochymusic.modules.pack.PreinstalledModules
 import com.mochyy.mochymusic.modules.pack.PreinstalledPacks
 import com.mochyy.mochymusic.modules.pack.PreparedPack
 import com.mochyy.mochymusic.modules.pack.sandbox.PackSandbox
@@ -260,12 +261,29 @@ class ModuleRegistry @Inject constructor(
         }
     }
 
-    // mochy essentials comes inside the app, so it goes in on the first start without anyone picking it
-    private fun preinstall() {
+    // the packs and modules that come inside the app go in on the first start without anyone picking them
+    private suspend fun preinstall() {
         runCatching {
-            val prepared = PreinstalledPacks.due(context, prefs) ?: return
-            if (installPack(prepared) != null) PreinstalledPacks.markChecked(context, prefs) else prepared.stagedFile.delete()
-        }.onFailure { Timber.w(it, "Couldn't put the preinstalled pack in") }
+            PreinstalledPacks.due(context, prefs).forEach { prepared ->
+                if (installPack(prepared) == null) prepared.stagedFile.delete()
+            }
+            val installed = modules.map { it.first.info.id }.toSet()
+            PreinstalledModules.due(context, prefs, installed).forEach { bundled ->
+                val ready = when (val check = checkZip(Uri.fromFile(bundled.file), trustedCode = bundled.code)) {
+                    is LinkCheck.Ready -> check
+                    else -> null
+                }
+                val id = ready?.let { install(it, bundled = true) }
+                if (id != null) {
+                    // it ships inside the app, so its script warning is taken as read
+                    if (bundled.code) acknowledgeScriptWarning(id)
+                    PreinstalledModules.markInstalled(prefs, bundled)
+                }
+                bundled.file.delete()
+            }
+            PreinstalledModules.cleanup(context)
+            PreinstalledPacks.markChecked(context, prefs)
+        }.onFailure { Timber.w(it, "Couldn't put the preinstalled modules in") }
     }
 
     /** waits until the pack that comes with mochy is in, so a first start or an update doesn't ask for a pack it already has */
@@ -537,6 +555,8 @@ class ModuleRegistry @Inject constructor(
             val localNetwork: Boolean = false,
             // it lives on a server on this phone, at this port
             val phonePort: Int? = null,
+            // bundled inside the app, so its code is trusted though it isn't signed like the app
+            val trustedCode: Boolean = false,
         ) : LinkCheck
         /** a verified .mochypck binary pack awaiting user confirmation before install */
         data class ReadyPack(val prepared: PreparedPack) : LinkCheck
@@ -602,8 +622,8 @@ class ModuleRegistry @Inject constructor(
         return (result as? LinkCheck.Ready)?.copy(from = zip.from, source = source) ?: result
     }
 
-    /** reads a module's zip or compiled .mochypck without adding anything */
-    suspend fun checkZip(uri: Uri): LinkCheck = withContext(Dispatchers.IO) {
+    /** reads a module's zip or compiled .mochypck without adding anything; [trustedCode] is only for a zip bundled inside the app */
+    suspend fun checkZip(uri: Uri, trustedCode: Boolean = false): LinkCheck = withContext(Dispatchers.IO) {
         if (MochyPackManager.isPackUri(context, uri)) {
             val installedIds = _installedPacks.value.map { it.packId }.toSet()
             return@withContext when (val outcome = MochyPackManager.check(context, uri, fileNameOf(uri), installedIds)) {
@@ -616,7 +636,7 @@ class ModuleRegistry @Inject constructor(
         }
         val (text, root) = runCatching { manifestInZip(uri) }.getOrNull() ?: return@withContext LinkCheck.NotAZip
         val manifest = WebModuleManifest.parse(text) ?: return@withContext LinkCheck.NotAModule
-        manifest.code?.let { return@withContext checkCode(uri, text, root, manifest, it) }
+        manifest.code?.let { return@withContext checkCode(uri, text, root, manifest, it, trustedCode) }
         val service = manifest.url?.let { WebModuleManifest.baseOf(it) ?: return@withContext LinkCheck.NotALink }
         if (service != null) {
             val found = WebModule(service, manifest, context.resources)
@@ -639,11 +659,11 @@ class ModuleRegistry @Inject constructor(
         }
     }
 
-    private fun checkCode(uri: Uri, text: String, root: String, manifest: WebModuleManifest, code: String): LinkCheck {
+    private fun checkCode(uri: Uri, text: String, root: String, manifest: WebModuleManifest, code: String, trustedCode: Boolean): LinkCheck {
         val cleanCode = code.trimStart('/')
         if (cleanCode.isBlank() || '\\' in cleanCode || '\u0000' in cleanCode || cleanCode.split('/').any { it.isEmpty() || it == "." || it == ".." }) return LinkCheck.NotAModule
         val apk = CodeModules.extract(context, uri, root + cleanCode) ?: return LinkCheck.NotAModule
-        if (!CodeModules.signedLikeMochy(context, apk)) return LinkCheck.NotSigned
+        if (!trustedCode && !CodeModules.signedLikeMochy(context, apk)) return LinkCheck.NotSigned
         val adds = buildSet {
             if (manifest.playsSongs) add(ModuleFeature.AudioSource)
             if (manifest.hasLyrics) add(ModuleFeature.Lyrics)
@@ -652,7 +672,7 @@ class ModuleRegistry @Inject constructor(
             if (manifest.bringsAudio) add(ModuleFeature.AudioProcessor)
         }
         val name = manifest.name.ifBlank { manifest.id }
-        return LinkCheck.Ready(null, text, name, adds, module(manifest.id) != null, fileNameOf(uri), uri, root, code = apk)
+        return LinkCheck.Ready(null, text, name, adds, module(manifest.id) != null, fileNameOf(uri), uri, root, code = apk, trustedCode = trustedCode)
     }
 
     // the zip's manifest.json and the folder it sits in, at its root or in the one folder most zip tools wrap things in
@@ -695,8 +715,8 @@ class ModuleRegistry @Inject constructor(
         }
     }.getOrNull() ?: uri.lastPathSegment.orEmpty()
 
-    fun install(ready: LinkCheck.Ready, expectedId: String? = null): String? {
-        ready.code?.let { return installCode(ready, it, expectedId) }
+    fun install(ready: LinkCheck.Ready, expectedId: String? = null, bundled: Boolean = false): String? {
+        ready.code?.let { return installCode(ready, it, expectedId, bundled) }
         val manifest = requireNotNull(WebModuleManifest.parse(ready.manifestText))
         val base = ready.base
         val reach = when {
@@ -715,6 +735,8 @@ class ModuleRegistry @Inject constructor(
             LocalModule(manifest, files) to ModuleOrigin.File(ready.from)
         }
         val id = module.info.id
+        // a copy someone adds themselves takes over from the bundled one, and should never be replaced by an update
+        if (!bundled) prefs.edit { remove(PreinstalledModules.shaKey(id)) }
         if (ready.localNetwork) setLocalNetwork(id, true)
         ModuleNetworkAccess.setPhonePort(id, ready.phonePort)
         synchronized(this) {
@@ -737,11 +759,16 @@ class ModuleRegistry @Inject constructor(
         return id
     }
 
-    private fun installCode(ready: LinkCheck.Ready, apk: File, expectedId: String? = null): String? {
+    private fun installCode(ready: LinkCheck.Ready, apk: File, expectedId: String? = null, bundled: Boolean = false): String? {
         val manifest = WebModuleManifest.parse(ready.manifestText)
         val key = manifest?.id?.ifBlank { null } ?: ready.name
-        val installed = CodeModules.install(context, key, apk, expectedId = expectedId) ?: return null
+        val installed = CodeModules.install(context, key, apk, expectedId = expectedId, trusted = ready.trustedCode) ?: return null
         val id = installed.module.info.id
+        prefs.edit {
+            if (!bundled) remove(PreinstalledModules.shaKey(id))
+            // only a zip bundled inside the app skips the signature rule; clear it so a later same-id apk can't ride on it
+            if (ready.trustedCode) putBoolean(TrustedCodeKey + id, true) else remove(TrustedCodeKey + id)
+        }
         // unpack pictures, fonts, shaders and surface data files sitting beside module.apk in the zip
         val files = ready.zip?.let { SkinFiles.unpack(context, it, id, ready.zipRoot) }
         val fresh = CodeSkinModule.wrap(installed.module, manifest, files, CodeModules.nativeDir(context, installed.folder))
@@ -893,6 +920,7 @@ class ModuleRegistry @Inject constructor(
                 remove("script_warn_ack_$id")
                 remove("added_$id")
                 remove("installed_$id")
+                remove(TrustedCodeKey + id)
                 module.choices.forEach { remove("pick_${id}_${it.id}") }
                 runCatching { (module as? ModuleFields)?.fields }.getOrNull().orEmpty().forEach { remove("field_${id}_${it.id}") }
             }
@@ -922,7 +950,8 @@ class ModuleRegistry @Inject constructor(
         val savedCode = savedCodeModules()
         CodeModules.tidy(context, savedCode.map { it.optString("folder") }.toSet())
         val code = savedCode.mapNotNull { saved ->
-            CodeModules.load(context, saved.optString("folder"))?.let { loadedCode ->
+            val id = saved.optString("id")
+            CodeModules.load(context, saved.optString("folder"), trusted = prefs.getBoolean(TrustedCodeKey + id, false))?.let { loadedCode ->
                 val manifest = saved.optString("manifest").takeIf { it.isNotBlank() }?.let(WebModuleManifest::parse)
                 val wrapped = CodeSkinModule.wrap(loadedCode.module, manifest, filesFor(loadedCode.module.info.id), CodeModules.nativeDir(context, loadedCode.folder))
                 wrapped to ModuleOrigin.Code(saved.optString("file"))
@@ -1080,6 +1109,7 @@ class ModuleRegistry @Inject constructor(
         private const val WebModulesKey = "web_modules"
         private const val LocalModulesKey = "local_modules"
         private const val CodeModulesKey = "code_modules"
+        private const val TrustedCodeKey = "trusted_code_"
         private const val ModuleOrderKey = "module_order"
         private const val PlayerPickKey = "player_pick"
         // a zip is only searched this far for its manifest, and a manifest bigger than this isn't one

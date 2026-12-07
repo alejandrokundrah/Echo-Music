@@ -24,6 +24,12 @@ internal val BundledInter = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold),
 )
 
+// echo's default face; one static weight, registered at normal and bold so headings never get faked bold
+internal val BundledOrangeVintage = FontFamily(
+    Font(R.font.orange_vintage, FontWeight.Normal),
+    Font(R.font.orange_vintage, FontWeight.Bold),
+)
+
 // only swapped in when the user explicitly turns on bold for inter so stock screens stay identical
 internal val InterBoldOverride = FontFamily(
     Font(R.font.inter_thin, FontWeight.Thin),

@@ -124,8 +124,9 @@ internal object MochyPackManager {
         preinstalled: Boolean,
         open: () -> InputStream?,
     ): PackCheckOutcome {
-        // a folder of its own for the preinstalled one, so a pack being added by hand at the same moment isn't wiped
-        val stageDir = File(context.cacheDir, if (preinstalled) "pack_preinstall" else "pack_check").apply {
+        // a folder of its own per preinstalled pack and for a pack being added by hand, so several staged copies can wait side by side
+        val stageName = if (preinstalled) "pack_preinstall/" + fileName.replace(Regex("[^A-Za-z0-9._-]"), "_") else "pack_check"
+        val stageDir = File(context.cacheDir, stageName).apply {
             deleteRecursively()
             mkdirs()
         }
