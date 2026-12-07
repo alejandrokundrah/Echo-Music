@@ -1,4 +1,4 @@
-// the welcome girl's layers and her idle loop, like an animated wallpaper: breathing, flowing hair, small easy sways
+// Echo the fox's layers and her idle loop, like an animated wallpaper: breathing, swaying ears, small easy sways
 
 package com.mochyy.mochymusic.ui.screens.setup.welcome
 
@@ -20,7 +20,7 @@ internal class GirlLayer(val res: Int, val x: Float, val y: Float, val w: Float,
 }
 
 internal object GirlArt {
-    // the girl plus a little room for her hair to swing into, the rest of the canvas is empty
+    // the fox plus a little room for her ears and tail to swing into, the rest of the canvas is empty
     const val FrameLeft = 225f
     const val FrameTop = 178f
     const val FrameWidth = 1149f
@@ -29,15 +29,15 @@ internal object GirlArt {
     // how far across the frame her fingertips reach, so layouts can keep the phone on screen
     const val FingertipsAcross = 0.965f
 
-    val Base = GirlLayer(R.drawable.onboarding_girl_base, 255f, 208f, 1079f, 1828f)
-    val Hair = GirlLayer(R.drawable.onboarding_girl_hair, 421f, 210f, 631f, 637f)
-    val EyeLeft = GirlLayer(R.drawable.onboarding_girl_eye_l, 563f, 507f, 127f, 70f)
-    val EyeRight = GirlLayer(R.drawable.onboarding_girl_eye_r, 769f, 543f, 126f, 73f)
-    val EyeLeftShut = GirlLayer(R.drawable.onboarding_girl_eye_l_closed, 562f, 528f, 122f, 37f)
-    val EyeRightShut = GirlLayer(R.drawable.onboarding_girl_eye_r_closed, 778f, 571f, 125f, 32f)
-    val Mouth = GirlLayer(R.drawable.onboarding_girl_mouth, 663f, 636f, 98f, 107f)
-    val Hand = GirlLayer(R.drawable.onboarding_girl_phone_hand, 978f, 762f, 356f, 282f)
-    val MotionLines = GirlLayer(R.drawable.onboarding_girl_motion, 938f, 763f, 79f, 217f)
+    val Base = GirlLayer(R.drawable.onboarding_fox_base, 255f, 208f, 1079f, 1828f)
+    val Hair = GirlLayer(R.drawable.onboarding_fox_ears, 421f, 210f, 631f, 637f)
+    val EyeLeft = GirlLayer(R.drawable.onboarding_fox_eye_l, 577f, 520f, 96f, 86f)
+    val EyeRight = GirlLayer(R.drawable.onboarding_fox_eye_r, 783f, 520f, 96f, 86f)
+    val EyeLeftShut = GirlLayer(R.drawable.onboarding_fox_eye_l_closed, 572f, 548f, 106f, 36f)
+    val EyeRightShut = GirlLayer(R.drawable.onboarding_fox_eye_r_closed, 778f, 548f, 106f, 36f)
+    val Mouth = GirlLayer(R.drawable.onboarding_fox_mouth, 690f, 664f, 76f, 60f)
+    val Hand = GirlLayer(R.drawable.onboarding_fox_phone_hand, 978f, 762f, 356f, 282f)
+    val MotionLines = GirlLayer(R.drawable.onboarding_fox_motion, 905f, 780f, 115f, 180f)
 
     // the phone she holds, drawn in code so its screen can hold anything, a video later
     const val PhoneCenterX = 1141.9f
@@ -49,13 +49,13 @@ internal object GirlArt {
     const val PhoneBorder = 2.6f
     const val PhoneBezel = 3.4f
 
-    // the points things turn on: her neck, the wrist under the phone, the wrist of the hand on her hoodie
-    const val NeckX = 725f
+    // the points things turn on: her neck, the wrist under the phone, the wrist of the resting paw
+    const val NeckX = 728f
     const val NeckY = 812f
     const val WristX = 1125f
-    const val WristY = 1120f
-    const val RestingWristX = 405f
-    const val RestingWristY = 1600f
+    const val WristY = 1139f
+    const val RestingWristX = 410f
+    const val RestingWristY = 1590f
 
     // eyes shut toward the bottom of the closed lash curve, the mouth eases from its top lip
     val EyeLeftLid = EyeLeftShut.y + EyeLeftShut.h * 0.8f
@@ -87,7 +87,7 @@ internal class GirlPose {
     }
 
     companion object {
-        // fine enough that a drawstring a few pixels wide can swing on its own
+        // fine enough that a scarf tail a few pixels wide can swing on its own
         const val BaseCols = 54
         const val BaseRows = 92
         const val HairCols = 14
@@ -114,7 +114,7 @@ private fun blinkCurve(s: Float): Float = when {
     else -> 1f
 }
 
-// a hanging drawstring from where it leaves the hood down to its tip
+// a hanging scarf tail from where it leaves the wrap down to its tip
 private class Drawstring(val topX: Float, val topY: Float, val tipX: Float, val tipY: Float, val phase: Float)
 
 // how much each base point follows one of the moving parts, worked out once
@@ -169,7 +169,7 @@ internal class GirlMotion(seed: Long = System.nanoTime()) {
         return min(blinkCurve(s), second)
     }
 
-    // the face tilts from the neck, the cuff rides with the phone, the resting hand eases, the drawstrings swing
+    // the face tilts from the neck, the cuff rides with the phone, the resting paw eases, the scarf tails swing
     private fun fillBaseMesh(p: GirlPose, turn: Float) {
         val out = p.baseMesh
         val handDeg = 1.1f * sin(turn + 0.6f) + 0.3f * sin(turn * 2f)
@@ -209,7 +209,7 @@ internal class GirlMotion(seed: Long = System.nanoTime()) {
         }
     }
 
-    // a soft wave runs down the strands and swells once a loop, all of it repeating every loop
+    // a soft wave runs down the ear fur and swells once a loop, all of it repeating every loop
     private fun fillHairMesh(p: GirlPose, turn: Float) {
         val out = p.hairMesh
         val swell = 1f + 0.22f * sin(turn)
@@ -222,7 +222,7 @@ internal class GirlMotion(seed: Long = System.nanoTime()) {
                 out[2 * i + 1] = y
                 continue
             }
-            val side = (x - 742f) / 320f
+            val side = (x - 728f) / 320f
             val phase = turn * 2f - 2.4f * f + 0.5f * side
             val dx = 5.5f * swell * f * sin(phase) + 1.6f * f * sin(2f * phase + 0.7f)
             out[2 * i] = x + dx
@@ -232,16 +232,16 @@ internal class GirlMotion(seed: Long = System.nanoTime()) {
 
     private fun baseWeights(): Array<BaseWeights> {
         val strings = listOf(
-            Drawstring(512f, 995f, 495f, 1392f, phase = 0f),
-            Drawstring(840f, 930f, 860f, 1310f, phase = 1.1f),
+            Drawstring(719f, 905f, 683f, 1256f, phase = 0f),
+            Drawstring(815f, 905f, 838f, 1185f, phase = 1.1f),
         )
         val list = ArrayList<BaseWeights>()
         for (i in 0 until baseRest.size / 2) {
             val x = baseRest[2 * i]
             val y = baseRest[2 * i + 1]
-            val head = ellipseWeight(x, y, 720f, 542f, 230f, 250f, 1.25f)
-            val cuff = smoothstep(0f, 1f, 1f - hypot(x - 1125f, y - 1135f) / 190f)
-            val hand = ellipseWeight(x, y, 462f, 1675f, 100f, 125f, 1.3f)
+            val head = ellipseWeight(x, y, 728f, 545f, 245f, 270f, 1.25f)
+            val cuff = smoothstep(0f, 1f, 1f - hypot(x - 1125f, y - 1139f) / 190f)
+            val hand = ellipseWeight(x, y, 440f, 1680f, 100f, 125f, 1.3f)
             var string = 0f
             var stringPhase = 0f
             for (s in strings) {
@@ -275,7 +275,7 @@ internal class GirlMotion(seed: Long = System.nanoTime()) {
             return 1f - smoothstep(1f, fadeTo, sqrt(nx * nx + ny * ny))
         }
 
-        // still where the string leaves the hood, swinging most at its tip, and only right around it
+        // still where the tail leaves the wrap, swinging most at its tip, and only right around it
         fun stringWeight(s: Drawstring, x: Float, y: Float): Float {
             val along = (y - s.topY) / (s.tipY - s.topY)
             if (along <= 0f || along > 1.1f) return 0f
