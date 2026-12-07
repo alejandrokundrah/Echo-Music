@@ -41,6 +41,8 @@ class ActiveGlass(
     val blurDp: Float,
     val marginDp: Float,
     val uniforms: Map<String, Float>,
+    /** the uniforms its shader keeps; setting one it doesn't have aborts the app in the shader's own code */
+    val declared: Set<String> = emptySet(),
     val outline: Boolean = true,
     val shadow: Boolean = true,
     val drawsPill: Boolean = false,
@@ -263,6 +265,7 @@ object ActiveSkin {
     // the fonts and the compiled glass last loaded, so a settings change that only moves a uniform reloads neither
     private var fonts: Map<ModuleSkin, FontFamily?> = emptyMap()
     private var shaderKey: String? = null
+    private var shaderDeclared: Set<String> = emptySet()
     private var shaderDrawsPill = false
     private var shader: Any? = null
     // bounded access-ordered cache so disabled/uninstalled module shaders don't accumulate forever
@@ -306,6 +309,7 @@ object ActiveSkin {
                         parts.glass.blurDp,
                         parts.glass.marginDp,
                         parts.glass.uniforms,
+                        declared = loaded.compiled.declared,
                         outline = parts.glass.outline,
                         shadow = parts.glass.shadow,
                         drawsPill = loaded.compiled.drawsPill,
@@ -408,7 +412,7 @@ object ActiveSkin {
                     return@mapNotNull null
                 }
                 val program = if (native) {
-                    SkinProgram(createAgslShader(source), DeclaredUniform.findAll(source).map { it.groupValues[1] }.toSet(), isNative = true)
+                    SkinProgram(createAgslShader(source), usedUniforms(source), isNative = true)
                 } else {
                     val transpiled = AgslTranspiler.transpile(source) ?: run {
                         if (name !in skin.customLyricShaders) problem("$name: shader has no main(float2) entry point")
@@ -432,7 +436,13 @@ object ActiveSkin {
         }.toMap()
     }
 
-    private class Compiled(val shader: Any?, val problem: String?, val drawsPill: Boolean = false, val isNative: Boolean = true)
+    private class Compiled(
+        val shader: Any?,
+        val problem: String?,
+        val drawsPill: Boolean = false,
+        val isNative: Boolean = true,
+        val declared: Set<String> = emptySet(),
+    )
 
     // the shader's text, compiled once per file; android 13+ uses native RuntimeShader and 10-12 transpiles to gles 3.0
     private fun compile(skin: ModuleSkin, look: SkinGlass): Compiled {
@@ -442,7 +452,7 @@ object ActiveSkin {
         val file = skin.fontFile(look.shader)?.takeIf { it.isFile } ?: return Compiled(null, "its shader file ${look.shader} isn't in the module", isNative = native)
         if (file.length() > MaxShaderBytes) return Compiled(null, "its shader is bigger than ${MaxShaderBytes / 1024} KB", isNative = native)
         val key = "${if (native) "agsl" else "gles"}:${file.path}:${file.lastModified()}:${file.length()}"
-        if (key == shaderKey && shader != null) return Compiled(shader, null, shaderDrawsPill, isNative = native)
+        if (key == shaderKey && shader != null) return Compiled(shader, null, shaderDrawsPill, isNative = native, declared = shaderDeclared)
         return try {
             val source = file.readText()
             ShaderSecurityGuard.validate(source)?.let { rejected ->
@@ -454,9 +464,11 @@ object ActiveSkin {
                 val made = createAgslShader(source)
                 shaderKey = key
                 shader = made
+                val declared = usedUniforms(source)
+                shaderDeclared = declared
                 // a glass that takes the lit tab's place draws it itself, and mochy leaves its own highlight out
-                shaderDrawsPill = DeclaredUniform.findAll(source).any { it.groupValues[1] == "pill" }
-                Compiled(made, null, shaderDrawsPill, isNative = true)
+                shaderDrawsPill = "pill" in declared
+                Compiled(made, null, shaderDrawsPill, isNative = true, declared = declared)
             } else {
                 val transpiled = AgslTranspiler.transpile(source) ?: return Compiled(null, "shader has no main(float2) entry point", isNative = false)
                 GlFallbackEngine.compileBlocking(transpiled.glsl)?.let { err ->
@@ -493,6 +505,16 @@ object ActiveSkin {
     private const val MaxShaderBytes = 64 * 1024
     // "uniform float time;" or "layout(color) uniform half4 played;", the name is what a frame may set
     internal val DeclaredUniform = Regex("""\buniform\s+\w+\s+(\w+)\s*[;\[]""")
+
+    /** the uniforms a frame may set: the declared ones the shader's code actually reads, because the agsl compiler drops the rest and setting a dropped one aborts the app in native code */
+    internal fun usedUniforms(source: String): Set<String> {
+        val declared = DeclaredUniform.findAll(source).map { it.groupValues[1] }.toSet()
+        if (declared.isEmpty()) return declared
+        val body = DeclaredUniform.replace(source, ";")
+            .replace(Regex("""/\*[\s\S]*?\*/"""), " ")
+            .replace(Regex("""//[^\n]*"""), " ")
+        return declared.filterTo(mutableSetOf()) { Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(body) }
+    }
 }
 
 /** the look as it's applied: a module with its own player or glass switches to it, and a fixed accent turns the cover-coloured theme off */

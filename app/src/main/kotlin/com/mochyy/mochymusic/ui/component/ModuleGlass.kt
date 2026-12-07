@@ -126,21 +126,25 @@ private fun glassEffect(
     pill: ChromePill?,
 ): RenderEffect {
     val shader = glass.shader ?: return android.graphics.RenderEffect.createOffsetEffect(0f, 0f).asComposeRenderEffect()
-    fun set(block: () -> Unit) = runCatching(block)
-    set { shader.setAgslUniform("size", size.width, size.height) }
-    set { shader.setAgslUniform("margin", margin) }
-    set { shader.setAgslUniform("radius", (size.height / 2f - margin).coerceAtLeast(1f)) }
-    set { shader.setAgslUniform("density", density) }
-    set { shader.setAgslUniform("quality", if (low) 0f else 1f) }
-    set { shader.setAgslColorUniform("chrome", chrome) }
-    set { shader.setAgslColorUniform("accent", accent) }
-    set { shader.setAgslUniform("kind", kind) }
+    // setting a uniform the shader doesn't have aborts the app inside native code, which no catch here could stop
+    val declared = glass.declared
+    fun set(name: String, block: () -> Unit) {
+        if (name in declared) runCatching(block)
+    }
+    set("size") { shader.setAgslUniform("size", size.width, size.height) }
+    set("margin") { shader.setAgslUniform("margin", margin) }
+    set("radius") { shader.setAgslUniform("radius", (size.height / 2f - margin).coerceAtLeast(1f)) }
+    set("density") { shader.setAgslUniform("density", density) }
+    set("quality") { shader.setAgslUniform("quality", if (low) 0f else 1f) }
+    set("chrome") { shader.setAgslColorUniform("chrome", chrome) }
+    set("accent") { shader.setAgslColorUniform("accent", accent) }
+    set("kind") { shader.setAgslUniform("kind", kind) }
     // the lit tab's pill in the picture's pixels, all zero on a bar without one so another bar's pill never shows through the shared shader
     val rect = pill?.rect?.translate(margin, margin)
-    set { shader.setAgslUniform("pill", rect?.left ?: 0f, rect?.top ?: 0f, rect?.right ?: 0f, rect?.bottom ?: 0f) }
-    set { shader.setAgslUniform("pillShown", pill?.shown ?: 0f) }
-    set { shader.setAgslUniform("pillLift", pill?.lift ?: 0f) }
-    glass.uniforms.forEach { (name, value) -> set { shader.setAgslUniform(name, value) } }
+    set("pill") { shader.setAgslUniform("pill", rect?.left ?: 0f, rect?.top ?: 0f, rect?.right ?: 0f, rect?.bottom ?: 0f) }
+    set("pillShown") { shader.setAgslUniform("pillShown", pill?.shown ?: 0f) }
+    set("pillLift") { shader.setAgslUniform("pillLift", pill?.lift ?: 0f) }
+    glass.uniforms.forEach { (name, value) -> set(name) { shader.setAgslUniform(name, value) } }
     val lens = agslRenderEffect(shader, "content")
     // the blur goes first, then the shader works on the blurred picture
     val effect = if (blur > 0.5f) {
