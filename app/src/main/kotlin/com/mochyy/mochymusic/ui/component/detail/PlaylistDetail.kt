@@ -1139,25 +1139,52 @@ fun PlaylistHeader(
                         spinOnClick = true,
                     )
                 }
-                if (onSearchClick != null) {
-                    Spacer(Modifier.width(4.dp))
-                    CircleAction(
-                        icon = R.drawable.search_outline,
-                        contentDescription = stringResource(R.string.search_this_list),
-                        onClick = onSearchClick,
-                    )
+                if (!useClassic) {
+                    if (onSearchClick != null) {
+                        Spacer(Modifier.width(4.dp))
+                        CircleAction(
+                            icon = R.drawable.search_outline,
+                            contentDescription = stringResource(R.string.search_this_list),
+                            onClick = onSearchClick,
+                        )
+                    }
+                    if (isSaved != null) {
+                        Spacer(Modifier.width(4.dp))
+                        CircleAction(
+                            icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
+                            contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
+                            onClick = onSaveClick,
+                        )
+                    }
+                    if (actionsEnd != null) {
+                        Spacer(Modifier.weight(1f))
+                        actionsEnd()
+                    }
                 }
-                if (isSaved != null) {
-                    Spacer(Modifier.width(4.dp))
-                    CircleAction(
-                        icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
-                        contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
-                        onClick = onSaveClick,
-                    )
-                }
-                if (actionsEnd != null) {
-                    Spacer(Modifier.weight(1f))
-                    actionsEnd()
+            }
+            // the squared style's wide Play and Shuffle fill the line, so search, add to library and the rest sit on their own row under them
+            if (useClassic && (onSearchClick != null || isSaved != null || actionsEnd != null)) {
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (onSearchClick != null) {
+                        CircleAction(
+                            icon = R.drawable.search_outline,
+                            contentDescription = stringResource(R.string.search_this_list),
+                            onClick = onSearchClick,
+                        )
+                    }
+                    if (isSaved != null) {
+                        CircleAction(
+                            icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
+                            contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
+                            onClick = onSaveClick,
+                        )
+                    }
+                    if (actionsEnd != null) actionsEnd()
                 }
             }
             if (sortControl != null) {
