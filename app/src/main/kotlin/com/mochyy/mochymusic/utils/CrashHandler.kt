@@ -19,6 +19,8 @@ class CrashHandler private constructor(
         Thread.getDefaultUncaughtExceptionHandler()
 
     override fun uncaughtException(thread: Thread, throwable: Throwable) {
+        // a module that was just turned on and takes the app down goes back off on the next start
+        runCatching { com.mochyy.mochymusic.modules.ModuleCrashGuard.noteCrash(applicationContext) }
         try {
             val crashLog = sanitizeCrashLog(buildCrashLog(throwable))
             Timber.e("App crashed:\n%s", crashLog)

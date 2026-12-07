@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.edit
+import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.backend.CanvasBackend
 import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.backend.CoverBackend
@@ -77,6 +78,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -245,6 +247,13 @@ class ModuleRegistry @Inject constructor(
     private val startup: Job
 
     init {
+        // a module that crashed the app right after it was turned on goes back off before anything loads, or every start would crash again
+        val turnedOff = ModuleCrashGuard.recover(context, prefs)
+        if (turnedOff.isNotEmpty()) {
+            val pick = prefs.getString(PlayerPickKey, null)
+            if (pick != null && turnedOff.any { pick.startsWith("$it/") }) prefs.edit { remove(PlayerPickKey) }
+            Timber.w("Turned off after a crash: %s", turnedOff)
+        }
         // the module player picked last time, kept here beside the switches
         ActiveSkin.restorePick(prefs.getString(PlayerPickKey, null).orEmpty())
         ActiveSkin.onPick = { key -> prefs.edit { putString(PlayerPickKey, key) } }
@@ -254,9 +263,41 @@ class ModuleRegistry @Inject constructor(
         }
         // lyrics modules have to be in the lyrics sources before the first song asks for lyrics
         startup = scope.launch {
-            refresh()
+            refreshSafely()
+            if (turnedOff.isNotEmpty()) tellTurnedOff(turnedOff)
             // after the first load, so its tidy-up can't sweep away the folder the install is writing
             preinstall()
+        }
+        // a module that is still on after this long without a crash is trusted, kept apart from startup so waiting for startup stays short
+        scope.launch {
+            delay(ModuleCrashGuard.StableAfterMs)
+            ModuleCrashGuard.trusted(prefs)
+        }
+    }
+
+    // a module that throws while it loads must not end the app, the one just turned on goes off and the rest load without it
+    private fun refreshSafely() {
+        try {
+            refresh()
+        } catch (e: Exception) {
+            val suspects = ModuleCrashGuard.unproven(prefs)
+            if (suspects.isEmpty()) throw e
+            Timber.e(e, "A module broke loading, turning off %s", suspects)
+            suspects.forEach { ModuleCrashGuard.turnOff(prefs, it) }
+            tellTurnedOff(suspects.toList())
+            refresh()
+        }
+    }
+
+    private fun tellTurnedOff(ids: List<String>) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            runCatching {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(R.string.module_turned_off_after_crash, ids.joinToString(", ")),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
         }
     }
 
@@ -290,10 +331,22 @@ class ModuleRegistry @Inject constructor(
 
     fun setEnabled(id: String, on: Boolean) {
         val module = module(id)
+        // on probation until the app has run a while with it on, saved first because a crash can come before anything else is
+        if (on) ModuleCrashGuard.probation(prefs, id)
         prefs.edit { putBoolean("enabled_$id", on) }
-        // a look turned on goes to the top of the looks, so what it brings shows over the others straight away, its first player included
-        if (on && module != null && (module as? SkinSource)?.skin?.players?.isNotEmpty() == true) ActiveSkin.pick("$id/")
-        if (on && module != null && restyles(module)) raise(id) else refresh()
+        try {
+            // a look turned on goes to the top of the looks, so what it brings shows over the others straight away, its first player included
+            if (on && module != null && (module as? SkinSource)?.skin?.players?.isNotEmpty() == true) ActiveSkin.pick("$id/")
+            if (on && module != null && restyles(module)) raise(id) else refresh()
+        } catch (e: Exception) {
+            if (!on) throw e
+            // turning it on threw, so it goes straight back off and the app carries on without it
+            Timber.e(e, "Module %s broke when turned on, turning it off", id)
+            ModuleCrashGuard.turnOff(prefs, id)
+            prefs.edit { if (prefs.getString(PlayerPickKey, null)?.startsWith("$id/") == true) remove(PlayerPickKey) }
+            refresh()
+            tellTurnedOff(listOf(id))
+        }
     }
 
     /** puts a look above the others, so its settings, player, font and glass win where they meet */
