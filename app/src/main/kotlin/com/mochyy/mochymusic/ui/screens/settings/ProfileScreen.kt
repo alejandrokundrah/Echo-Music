@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.core.updater.EchoInstagramUrl
+import com.mochyy.mochymusic.core.updater.EchoTikTokUrl
+import com.mochyy.mochymusic.core.updater.EchoWhatsAppUrl
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
 import com.mochyy.mochymusic.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
@@ -170,7 +173,6 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
@@ -846,7 +848,11 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(16.dp))
                         DeveloperCard(onClick = { navController.navigate("developer_space") })
                         Spacer(Modifier.height(16.dp))
-                        DiscordCard(onClick = { context.openDevUrl(DiscordUrl) })
+                        SocialCard("WhatsApp", onClick = { context.openDevUrl(EchoWhatsAppUrl) })
+                        Spacer(Modifier.height(8.dp))
+                        SocialCard("TikTok", onClick = { context.openDevUrl(EchoTikTokUrl) })
+                        Spacer(Modifier.height(8.dp))
+                        SocialCard("Instagram", onClick = { context.openDevUrl(EchoInstagramUrl) })
                         Spacer(Modifier.height(28.dp))
                         Text(stringResource(R.string.profile_settings_title), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
                         OpenSettingsRow(onClick = { navController.navigate("mochy_settings") })
@@ -1254,8 +1260,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DiscordCard(onClick: () -> Unit) {
-    val face = 30.dp
+private fun SocialCard(label: String, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -1263,24 +1268,12 @@ private fun DiscordCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .background(PageCard)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Image(
-            painter = rememberResourcePainter(R.drawable.mochy_discord),
-            contentDescription = stringResource(R.string.profile_discord_cd),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(face)
-                .clip(CircleShape)
-                .background(Color.White),
-        )
-        Spacer(Modifier.width(12.dp))
         Text(
-            stringResource(R.string.profile_join_discord),
+            label,
             style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color.White),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
     }
 }

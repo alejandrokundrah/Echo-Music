@@ -23,6 +23,11 @@ const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
 // dev spaces hides the discord row while this is blank
 const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
 
+// Echo's own socials. the ones above belong to Mochy's developer and stay on his page
+const val EchoWhatsAppUrl = "https://wa.me/message/VZNDJEINNX5LD1"
+const val EchoTikTokUrl = "https://www.tiktok.com/@vektorcreativestudio"
+const val EchoInstagramUrl = "https://www.instagram.com/vektor_creative_studio"
+
 // where app updates come from: Echo's own releases. GithubOwner and GithubRepo above still point at Mochy
 const val UpdateOwner = "alejandrokundrah"
 const val UpdateRepo = "Echo-Music"

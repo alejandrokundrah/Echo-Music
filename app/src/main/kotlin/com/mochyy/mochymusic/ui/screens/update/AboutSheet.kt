@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.update
 
+import com.mochyy.mochymusic.core.updater.EchoInstagramUrl
+import com.mochyy.mochymusic.core.updater.EchoTikTokUrl
+import com.mochyy.mochymusic.core.updater.EchoWhatsAppUrl
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -589,10 +592,6 @@ private fun ColumnScope.AboutSheetContent(
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
-                )
-                AboutPillRow(
                     text = stringResource(R.string.about_github),
                     onClick = { context.openUrl(EchoRepoUrl) },
                 )
@@ -616,6 +615,12 @@ private fun ColumnScope.AboutSheetContent(
                     showArrow = false,
                     onClick = { context.openUrl("https://github.com/$EchoMaintainer") },
                 )
+            }
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AboutPillRow(text = "WhatsApp \u2192", onClick = { context.openUrl(EchoWhatsAppUrl) })
+                AboutPillRow(text = "TikTok \u2192", onClick = { context.openUrl(EchoTikTokUrl) })
+                AboutPillRow(text = "Instagram \u2192", onClick = { context.openUrl(EchoInstagramUrl) })
             }
 
             Spacer(Modifier.height(18.dp))
