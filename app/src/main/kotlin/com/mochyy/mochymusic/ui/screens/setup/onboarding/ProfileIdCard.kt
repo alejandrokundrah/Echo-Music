@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.setup.onboarding
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -110,6 +111,8 @@ internal fun ProfileIdCard(
 ) {
     val name = idCardName(username)
     val shape = RoundedCornerShape(22.dp)
+    // the silver card of the hello and done moments keeps its own look
+    val style = if (silver) null else rememberIdCardStyle()
     val bodyText = if (silver) Color(0xFF111114) else Color.White
     val mutedText = if (silver) Color(0xFF3A3A40) else Color(0xFFB5B5B5)
 
@@ -119,14 +122,22 @@ internal fun ProfileIdCard(
             .aspectRatio(IdCardAspect)
             .then(if (anchors != null) Modifier.onPlaced { anchors.root = it } else Modifier)
             .clip(shape)
-            .then(if (silver) Modifier.silverSurface(sheen) else Modifier.background(Color(0xFF2F2F2F)))
+            .then(if (style == null) Modifier.silverSurface(sheen) else Modifier.drawBehind { drawIdCardArt(style) })
             .drawWithContent {
                 drawContent()
-                if (pressed()) drawRect(Color.White.copy(alpha = if (silver) 0.28f else 0.14f))
+                val press = if (style == IdCardStyle.Soundwave) Color.Black else Color.White
+                if (pressed()) drawRect(press.copy(alpha = if (silver) 0.28f else 0.1f))
             },
     ) {
         // everything scales with the card, so it reads the same on a narrow phone and a tablet
         val unit = maxWidth / 332f
+        if (style != null) {
+            StyledIdCardContent(
+                style, unit, name, photo, cardNumber, joinedText, onPhotoClick, anchors,
+                partsAlpha, photoAlpha, nameAlpha, showEditHint,
+            )
+            return@BoxWithConstraints
+        }
         Row(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -230,7 +241,7 @@ internal fun ProfileIdCard(
 
 /** a tiny bare pencil, hidden with the other parts while the profile page's copies are flying */
 @Composable
-private fun EditHint(tint: Color, size: Dp, alpha: () -> Float) {
+internal fun EditHint(tint: Color, size: Dp, alpha: () -> Float) {
     Icon(
         painter = painterResource(R.drawable.edit),
         contentDescription = null,
@@ -243,7 +254,7 @@ private fun EditHint(tint: Color, size: Dp, alpha: () -> Float) {
 }
 
 /** tracks where a flying part of the card is and lets the morph hide it while its copy is out */
-private fun Modifier.flyingPart(
+internal fun Modifier.flyingPart(
     anchors: IdCardAnchors?,
     alpha: () -> Float,
     track: IdCardAnchors.(LayoutCoordinates) -> Unit,

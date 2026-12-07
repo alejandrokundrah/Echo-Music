@@ -2,6 +2,9 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
+import com.mochyy.mochymusic.constants.IdCardStyleKey
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardStyle
+import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.core.updater.EchoInstagramUrl
 import com.mochyy.mochymusic.core.updater.EchoTikTokUrl
 import com.mochyy.mochymusic.core.updater.EchoWhatsAppUrl
@@ -829,6 +832,8 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
+                        IdCardStylePicker()
+                        Spacer(Modifier.height(16.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
@@ -1256,6 +1261,46 @@ private fun DeveloperCard(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun IdCardStylePicker() {
+    var picked by rememberEnumPreference(IdCardStyleKey, IdCardStyle.Orbit)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(PageCard)
+            .padding(16.dp),
+    ) {
+        Text(stringResource(R.string.id_card_design), style = PageTitle.copy(fontSize = 15.sp))
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IdCardStyle.entries.forEach { style ->
+                val selected = style == picked
+                val label = when (style) {
+                    IdCardStyle.Orbit -> R.string.id_card_style_orbit
+                    IdCardStyle.Vinyl -> R.string.id_card_style_vinyl
+                    IdCardStyle.Soundwave -> R.string.id_card_style_soundwave
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Color.White else Color.White.copy(alpha = 0.08f))
+                        .clickable { picked = style },
+                ) {
+                    Text(
+                        stringResource(label),
+                        style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (selected) Color.Black else Color.White),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 

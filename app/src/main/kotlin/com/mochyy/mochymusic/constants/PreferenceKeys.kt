@@ -1413,6 +1413,9 @@ val HideLibraryImportBannerKey = booleanPreferencesKey("hideLibraryImportBanner"
 val LastKnownVersionNameKey = stringPreferencesKey("lastKnownVersionName")
 val LastDonateShownTimeKey = longPreferencesKey("lastDonateShownTime")
 
+// which of the id card designs is picked
+val IdCardStyleKey = stringPreferencesKey("idCardStyle")
+
 // Donate auto-prompt (ui/screens/donate/DonatePrompt.kt)
 val DonatePlaytimeMsKey = longPreferencesKey("donatePlaytimeMs")
 val DonateFirstPromptShownKey = booleanPreferencesKey("donateFirstPromptShown")

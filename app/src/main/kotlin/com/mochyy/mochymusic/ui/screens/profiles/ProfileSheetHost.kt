@@ -2,6 +2,10 @@
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardPhotoShape
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ink
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.rememberIdCardStyle
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,11 +64,9 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.recap.lerpF
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
-import com.mochyy.mochymusic.ui.screens.setup.onboarding.MarqueeStrip
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
-import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import kotlin.math.roundToInt
 
@@ -185,6 +187,7 @@ private class OriginHolder {
 @Composable
 private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder) {
     val look = controller.look ?: return
+    val cardStyle = rememberIdCardStyle()
     val profiles by Profiles.profiles.collectAsState()
     val activeId by Profiles.activeId.collectAsState()
     val active = profiles.firstOrNull { it.id == activeId } ?: Profiles.active()
@@ -293,7 +296,8 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                     val stripW = lerpF(cardStripWidthPx, rowStripWidthPx, progress()).roundToInt().coerceAtLeast(1)
                     val p = measurable.measure(constraints.copy(minWidth = stripW, maxWidth = stripW))
                     layout(stripW, p.height) { p.place(0, 0) }
-                },
+                }
+                .graphicsLayer { alpha = (progress() * 2.4f).coerceIn(0f, 1f) },
         ) {
             Box(
                 Modifier
@@ -302,20 +306,6 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                         drawRect(lerpColor(CardStripColor, RowStripColor, progress()))
                     },
             )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = (1f - progress() * 2.3f).coerceIn(0f, 1f) },
-            ) {
-                MarqueeStrip(
-                    text = stringResource(R.string.onb_card_of_name, cardDisplayName),
-                    color = Color(0xFF8A8A8A),
-                    background = Color.Transparent,
-                    fontSizeSp = unitDp.value * 17f,
-                    running = { false },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
         }
 
         // 3) Morphing circular avatar: glides & shrinks smoothly from the card's circle to the row's 50dp circle
@@ -338,7 +328,10 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                         placeable.place(r.left.roundToInt(), r.top.roundToInt())
                     }
                 }
-                .clip(CircleShape)
+                .graphicsLayer {
+                    shape = idCardPhotoShape(cardStyle, progress())
+                    clip = true
+                }
                 .drawBehind {
                     drawRect(lerpColor(RowStripColor, ProfileLook.Circle, progress()))
                 },
@@ -383,9 +376,10 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                     scaleY = s
                 },
         ) {
+            val nameInk by remember(cardStyle) { derivedStateOf { lerpColor(cardStyle.ink, Color.White, (progress() * 2.4f).coerceIn(0f, 1f)) } }
             Text(
                 text = rowDisplayName,
-                color = Color.White,
+                color = nameInk,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
