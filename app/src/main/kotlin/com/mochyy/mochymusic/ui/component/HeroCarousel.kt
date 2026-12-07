@@ -376,9 +376,11 @@ internal fun heroCarouselItems(
     showGacha: Boolean,
     speedDial: SpeedDialHeroItem? = null,
     rewrap: RewrapHeroItem? = null,
+    monthlyRecap: MonthlyRecapHeroItem? = null,
 ): List<HeroCarouselItem> = buildList {
-    // while the year's story is out it leads the hero
+    // while the year's story is out it leads the hero, then the month's
     rewrap?.let(::add)
+    monthlyRecap?.let(::add)
     lastPlayedSong?.let { add(KeepListeningItem(it, isLastPlayed = true)) }
 
     // speed dial and the gacha follow the first card; buried behind the picks, most people never got that far
@@ -414,7 +416,7 @@ internal fun heroCarouselItems(
 }
 
 // the gacha and speed dial cards aren't picks, so they don't count toward the hero's five
-private val HeroCarouselItem.isSpecialCard: Boolean get() = this is GachaItem || this is SpeedDialHeroItem || this is RewrapHeroItem
+private val HeroCarouselItem.isSpecialCard: Boolean get() = this is GachaItem || this is SpeedDialHeroItem || this is RewrapHeroItem || this is MonthlyRecapHeroItem
 
 // the extra cards, one per related row plus a song on repeat and a forgotten favourite, with an artist row leading as the most personal
 internal fun extraHeroPicks(
@@ -590,18 +592,21 @@ fun HeroCarousel(
     rewrap: RewrapHeroCard? = null,
     onOpenRewrap: () -> Unit = {},
     onShareRewrap: (RewrapHeroCard) -> Unit = {},
+    monthlyRecap: MonthlyRecapHeroCard? = null,
+    onOpenMonthlyRecap: () -> Unit = {},
 ) {
     val showGacha = gachaPool.size >= GachaMinPool
     val speedDial = remember(speedDialCovers) { speedDialCovers.takeIf { it.isNotEmpty() }?.let(::SpeedDialHeroItem) }
     val rewrapItem = remember(rewrap) { rewrap?.let(::RewrapHeroItem) }
+    val monthlyRecapItem = remember(monthlyRecap) { monthlyRecap?.let(::MonthlyRecapHeroItem) }
     // only the first song of each list is used, so a reload that reshuffles the tails doesn't rebuild the pager
     val extras = remember(
         similarRecommendations?.map { it.title.id to it.items.firstOrNull()?.id },
         onRepeat?.firstOrNull()?.id,
         forgottenFavorites?.firstOrNull()?.id,
     ) { extraHeroPicks(similarRecommendations, onRepeat, forgottenFavorites) }
-    val carouselItems = remember(keepListening, lastPlayedSong, dailyDiscover, showGacha, starterItems, playlistPicks, extras, speedDial, rewrapItem) {
-        heroCarouselItems(lastPlayedSong, dailyDiscover, extras, playlistPicks, keepListening, starterItems, showGacha, speedDial, rewrapItem)
+    val carouselItems = remember(keepListening, lastPlayedSong, dailyDiscover, showGacha, starterItems, playlistPicks, extras, speedDial, rewrapItem, monthlyRecapItem) {
+        heroCarouselItems(lastPlayedSong, dailyDiscover, extras, playlistPicks, keepListening, starterItems, showGacha, speedDial, rewrapItem, monthlyRecapItem)
     }
 
     val heroHeight = heroHeight()
@@ -634,6 +639,7 @@ fun HeroCarousel(
                     onSummonSpeedDial = onSummonSpeedDial,
                     onOpenRewrap = onOpenRewrap,
                     onShareRewrap = onShareRewrap,
+                    onOpenMonthlyRecap = onOpenMonthlyRecap,
                 )
             }
         }
@@ -651,6 +657,7 @@ private fun HeroPager(
     onSummonSpeedDial: () -> Unit,
     onOpenRewrap: () -> Unit,
     onShareRewrap: (RewrapHeroCard) -> Unit,
+    onOpenMonthlyRecap: () -> Unit,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -831,6 +838,15 @@ private fun HeroPager(
                     held = heroHeld,
                     onView = onOpenRewrap,
                     onShare = onShareRewrap,
+                )
+            } else if (item is MonthlyRecapHeroItem) {
+                MonthlyRecapHeroPage(
+                    item = item,
+                    pageOffset = { pagerState.offsetOf(page) },
+                    wipeCurve = { wipeCurve },
+                    transitionBlur = edgeBlur,
+                    held = heroHeld,
+                    onView = onOpenMonthlyRecap,
                 )
             } else if (item is SpeedDialHeroItem) {
                 SpeedDialHeroPage(

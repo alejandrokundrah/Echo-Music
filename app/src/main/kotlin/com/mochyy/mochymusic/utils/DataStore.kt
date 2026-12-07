@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -20,12 +21,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.properties.ReadOnlyProperty
+import timber.log.Timber
 
-private val Context.settingsFile: DataStore<Preferences> by preferencesDataStore(name = "settings")
+private val Context.settingsFile: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    // a write cut short can leave the file unreadable, and then every read threw and the app closed on every launch; start over instead
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 @Volatile private var sealedSettings: SecretPreferences? = null
 
@@ -52,7 +59,7 @@ object PreferencesCache {
     fun start(context: Context, scope: CoroutineScope) {
         val store = context.applicationContext.dataStore
         scope.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
-            store.data.collect { prefs ->
+            store.data.catch { error -> Timber.w(error, "Settings snapshot stopped") }.collect { prefs ->
                 plain = prefs
                 warm = true
                 snapshotState.value = prefs

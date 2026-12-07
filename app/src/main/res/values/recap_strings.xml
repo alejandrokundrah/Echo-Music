@@ -252,6 +252,7 @@
     <string name="rw_card_share">Share</string>
     <string name="rw_card_sharing">Sharing…</string>
     <string name="rw_hero_title">Your yearly\nrewrap is here</string>
+    <string name="rw_hero_monthly_title">Your %1$s rewrap</string>
     <string name="rw_hero_share">Share</string>
     <string name="rw_outro_title">See you\nnext year</string>
     <string name="rw_outro_hint">hold to share for some\nsurprises!</string>

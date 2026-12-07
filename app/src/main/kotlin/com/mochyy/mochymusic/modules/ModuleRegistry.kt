@@ -255,7 +255,8 @@ class ModuleRegistry @Inject constructor(
         }
         // lyrics modules have to be in the lyrics sources before the first song asks for lyrics
         startup = scope.launch {
-            refresh()
+            // a broken module or pack must never take the whole app down with it
+            runCatching { refresh() }.onFailure { Timber.tag(Tag).w(it, "Couldn't load the modules") }
             // after the first load, so its tidy-up can't sweep away the folder the install is writing
             preinstall()
         }
@@ -367,118 +368,123 @@ class ModuleRegistry @Inject constructor(
 
     fun refresh() {
         val order = savedOrder()
-        val list = modules.map { (module, origin) ->
-            val id = module.info.id
-            ModuleEntry(
-                module = module,
-                origin = origin,
-                enabled = isEnabled(id),
-                picks = picks(id),
-                account = module.accountState(),
-                fields = runCatching { (module as? ModuleFields)?.fields }.getOrNull().orEmpty(),
-                values = valuesFor(module),
-                addedAt = prefs.getLong("added_$id", 0L).takeIf { it > 0L },
-                // copies from before this was kept count from when they were first added
-                installedAt = prefs.getLong("installed_$id", 0L).takeIf { it > 0L } ?: prefs.getLong("added_$id", 0L).takeIf { it > 0L },
-                source = updates.source(id),
-                update = updates.update(id),
-                checkedAt = updates.checkedAt(id),
-                ranges = (module as? FieldRanges)?.ranges.orEmpty(),
-            )
+        // one module that throws while it's read is left out, the rest still show
+        val list = modules.mapNotNull { (module, origin) ->
+            runCatching {
+                val id = module.info.id
+                ModuleEntry(
+                    module = module,
+                    origin = origin,
+                    enabled = isEnabled(id),
+                    picks = picks(id),
+                    account = module.accountState(),
+                    fields = runCatching { (module as? ModuleFields)?.fields }.getOrNull().orEmpty(),
+                    values = valuesFor(module),
+                    addedAt = prefs.getLong("added_$id", 0L).takeIf { it > 0L },
+                    // copies from before this was kept count from when they were first added
+                    installedAt = prefs.getLong("installed_$id", 0L).takeIf { it > 0L } ?: prefs.getLong("added_$id", 0L).takeIf { it > 0L },
+                    source = updates.source(id),
+                    update = updates.update(id),
+                    checkedAt = updates.checkedAt(id),
+                    ranges = (module as? FieldRanges)?.ranges.orEmpty(),
+                )
+            }.onFailure { Timber.tag(Tag).w(it, "Skipping module ${module.info.id}: couldn't read it") }.getOrNull()
         }.sortedBy { entry -> order.indexOf(entry.id).let { if (it < 0) Int.MAX_VALUE else it } }
         // the looks that are on, highest first: where two bring the same setting, player, font or glass, the higher one wins
         val looks = list.filter { it.active && restyles(it.module) }
         _entries.value = list.map { entry -> coveredBy(entry, looks)?.let { entry.copy(coveredBy = it) } ?: entry }
-        val glass = looks.firstOrNull { it.glass != null }
-        ActiveSkin.publish(
-            SkinParts(
-                // every look's players can be picked, so they never cover each other
-                players = looks.mapNotNull { entry -> entry.skin?.takeIf { it.players.isNotEmpty() }?.let { LookValues(it, entry.values) } },
-                font = looks.firstOrNull { it.skin?.font?.wholeApp == true }?.skin,
-                glassSkin = glass?.skin,
-                glass = glass?.glass,
-                bar = looks.firstOrNull { it.skin?.bar != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                mini = looks.firstOrNull { it.skin?.mini != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                floating = looks.firstOrNull { it.skin?.floating != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                sheet = looks.firstOrNull { it.skin?.sheet != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                appBackground = looks.firstOrNull { it.skin?.appBackground != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                menuStyle = looks.firstOrNull { it.skin?.menuStyle != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-                // a page can take one of mochy's over from any module that's on, not only a look
-                pages = list.filter { it.active }.mapNotNull { entry -> entry.skin?.takeIf { it.takeovers.isNotEmpty() }?.let { LookValues(it, entry.values) } },
-                // any module that's on can bring sheets, not only a look
-                sheets = list.filter { it.active }.mapNotNull { entry -> entry.skin?.takeIf { it.sheets.isNotEmpty() }?.let { LookValues(it, entry.values) } },
-                theme = looks.firstOrNull { it.skin?.theme != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
-            ),
-            scope,
-        )
-        syncLooks(looks)
-        val activeEntries = list.filter { it.active }
-        val activeCatalog = activeEntries.firstNotNullOfOrNull { entry ->
-            when (val m = entry.module) {
-                is BridgedModule -> m.takeIf { it.supportsCatalog }
-                is ByosCatalogModule -> m
-                else -> null
-            }
-        }
-        CatalogBackend.setActive(activeCatalog)
-        val singleLyrics = activeEntries
-            .filter { it.adds(ModuleFeature.Lyrics) }
-            .mapNotNull { entry ->
+        runCatching {
+            val glass = looks.firstOrNull { it.glass != null }
+            ActiveSkin.publish(
+                SkinParts(
+                    // every look's players can be picked, so they never cover each other
+                    players = looks.mapNotNull { entry -> entry.skin?.takeIf { it.players.isNotEmpty() }?.let { LookValues(it, entry.values) } },
+                    font = looks.firstOrNull { it.skin?.font?.wholeApp == true }?.skin,
+                    glassSkin = glass?.skin,
+                    glass = glass?.glass,
+                    bar = looks.firstOrNull { it.skin?.bar != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    mini = looks.firstOrNull { it.skin?.mini != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    floating = looks.firstOrNull { it.skin?.floating != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    sheet = looks.firstOrNull { it.skin?.sheet != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    appBackground = looks.firstOrNull { it.skin?.appBackground != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    menuStyle = looks.firstOrNull { it.skin?.menuStyle != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                    // a page can take one of mochy's over from any module that's on, not only a look
+                    pages = list.filter { it.active }.mapNotNull { entry -> entry.skin?.takeIf { it.takeovers.isNotEmpty() }?.let { LookValues(it, entry.values) } },
+                    // any module that's on can bring sheets, not only a look
+                    sheets = list.filter { it.active }.mapNotNull { entry -> entry.skin?.takeIf { it.sheets.isNotEmpty() }?.let { LookValues(it, entry.values) } },
+                    theme = looks.firstOrNull { it.skin?.theme != null }?.let { entry -> entry.skin?.let { LookValues(it, entry.values) } },
+                ),
+                scope,
+            )
+            syncLooks(looks)
+            val activeEntries = list.filter { it.active }
+            val activeCatalog = activeEntries.firstNotNullOfOrNull { entry ->
                 when (val m = entry.module) {
-                    is BridgedModule -> if (!m.supportsMultiLyrics) ModuleLyricsProvider(m) else null
-                    is MultiLyricsModule -> null
-                    is LyricsModule -> ModuleLyricsProvider(m)
+                    is BridgedModule -> m.takeIf { it.supportsCatalog }
+                    is ByosCatalogModule -> m
                     else -> null
                 }
             }
-        val packLyrics = activeEntries.flatMap { entry ->
-            val multi: MultiLyricsModule = when (val m = entry.module) {
-                is BridgedModule -> m.takeIf { it.supportsMultiLyrics }
-                is MultiLyricsModule -> m
-                else -> null
-            } ?: return@flatMap emptyList()
-            multi.lyricsProviders.map { desc -> PackLyricsProvider(multi, desc) }
-        }
-        LyricsProviderRegistry.setModuleProviders(singleLyrics, packLyrics)
-        CoverBackend.setProviders(
-            activeEntries.mapNotNull { entry ->
-                when (val m = entry.module) {
-                    is BridgedModule -> m.takeIf { it.supportsCover }
-                    is CoverModule -> m
-                    else -> null
+            CatalogBackend.setActive(activeCatalog)
+            val singleLyrics = activeEntries
+                .filter { it.adds(ModuleFeature.Lyrics) }
+                .mapNotNull { entry ->
+                    when (val m = entry.module) {
+                        is BridgedModule -> if (!m.supportsMultiLyrics) ModuleLyricsProvider(m) else null
+                        is MultiLyricsModule -> null
+                        is LyricsModule -> ModuleLyricsProvider(m)
+                        else -> null
+                    }
                 }
-            },
-        )
-        CanvasBackend.setProviders(
-            activeEntries.mapNotNull { entry ->
-                when (val m = entry.module) {
-                    is BridgedModule -> m.takeIf { it.supportsCanvas }
-                    is CanvasModule -> m
+            val packLyrics = activeEntries.flatMap { entry ->
+                val multi: MultiLyricsModule = when (val m = entry.module) {
+                    is BridgedModule -> m.takeIf { it.supportsMultiLyrics }
+                    is MultiLyricsModule -> m
                     else -> null
-                }
-            },
-        )
-        ExtendedMetadataBackend.setProviders(
-            activeEntries.mapNotNull { entry ->
-                when (val m = entry.module) {
-                    is BridgedModule -> m.takeIf { it.supportsExtendedMetadata }
-                    is ExtendedMetadataModule -> m
-                    else -> null
-                }
-            },
-        )
-        ModuleMetadata.sources = activeEntries.filter { it.adds(ModuleFeature.Metadata) }.mapNotNull { it.module as? MetadataModule }
-        ServiceIntegrationBackend.setModules(
-            list.mapNotNull { entry ->
-                when (val m = entry.module) {
-                    is BridgedModule -> m.takeIf { it.supportsServiceIntegration }
-                    is ServiceIntegrationModule -> m
-                    else -> null
-                }
-            },
-        )
-        ModuleMenu.publish(activeEntries.mapNotNull { (it.module as? SkinSource)?.skin })
-        publishAudio(list)
+                } ?: return@flatMap emptyList()
+                multi.lyricsProviders.map { desc -> PackLyricsProvider(multi, desc) }
+            }
+            LyricsProviderRegistry.setModuleProviders(singleLyrics, packLyrics)
+            CoverBackend.setProviders(
+                activeEntries.mapNotNull { entry ->
+                    when (val m = entry.module) {
+                        is BridgedModule -> m.takeIf { it.supportsCover }
+                        is CoverModule -> m
+                        else -> null
+                    }
+                },
+            )
+            CanvasBackend.setProviders(
+                activeEntries.mapNotNull { entry ->
+                    when (val m = entry.module) {
+                        is BridgedModule -> m.takeIf { it.supportsCanvas }
+                        is CanvasModule -> m
+                        else -> null
+                    }
+                },
+            )
+            ExtendedMetadataBackend.setProviders(
+                activeEntries.mapNotNull { entry ->
+                    when (val m = entry.module) {
+                        is BridgedModule -> m.takeIf { it.supportsExtendedMetadata }
+                        is ExtendedMetadataModule -> m
+                        else -> null
+                    }
+                },
+            )
+            ModuleMetadata.sources = activeEntries.filter { it.adds(ModuleFeature.Metadata) }.mapNotNull { it.module as? MetadataModule }
+            ServiceIntegrationBackend.setModules(
+                list.mapNotNull { entry ->
+                    when (val m = entry.module) {
+                        is BridgedModule -> m.takeIf { it.supportsServiceIntegration }
+                        is ServiceIntegrationModule -> m
+                        else -> null
+                    }
+                },
+            )
+            ModuleMenu.publish(activeEntries.mapNotNull { (it.module as? SkinSource)?.skin })
+            publishAudio(list)
+        }.onFailure { Timber.tag(Tag).w(it, "Couldn't apply the active modules' looks") }
     }
 
     private var audioJob: Job? = null
@@ -948,31 +954,38 @@ class ModuleRegistry @Inject constructor(
         val builtIn = listOf<MochyModule>(MonochromeModule(), JioSaavnModule()).map { it to ModuleOrigin.BuiltIn }
         val apps = discover()
         val savedCode = savedCodeModules()
-        CodeModules.tidy(context, savedCode.map { it.optString("folder") }.toSet())
+        runCatching { CodeModules.tidy(context, savedCode.map { it.optString("folder") }.toSet()) }
+            .onFailure { Timber.tag(Tag).w(it, "Couldn't tidy the module zips") }
         val code = savedCode.mapNotNull { saved ->
-            val id = saved.optString("id")
-            CodeModules.load(context, saved.optString("folder"), trusted = prefs.getBoolean(TrustedCodeKey + id, false))?.let { loadedCode ->
-                val manifest = saved.optString("manifest").takeIf { it.isNotBlank() }?.let(WebModuleManifest::parse)
-                val wrapped = CodeSkinModule.wrap(loadedCode.module, manifest, filesFor(loadedCode.module.info.id), CodeModules.nativeDir(context, loadedCode.folder))
-                wrapped to ModuleOrigin.Code(saved.optString("file"))
-            }
+            runCatching {
+                val id = saved.optString("id")
+                CodeModules.load(context, saved.optString("folder"), trusted = prefs.getBoolean(TrustedCodeKey + id, false))?.let { loadedCode ->
+                    val manifest = saved.optString("manifest").takeIf { it.isNotBlank() }?.let(WebModuleManifest::parse)
+                    val wrapped = CodeSkinModule.wrap(loadedCode.module, manifest, filesFor(loadedCode.module.info.id), CodeModules.nativeDir(context, loadedCode.folder))
+                    wrapped to ModuleOrigin.Code(saved.optString("file"))
+                }
+            }.onFailure { Timber.tag(Tag).w(it, "Couldn't load a module zip") }.getOrNull()
         }
         // sites that got in as modules before they were turned away; they never played a song, so they go
         val (sites, kept) = savedWebModules().partition { WebModuleManifest.isWebsite(it.optString("manifest")) }
         if (sites.isNotEmpty()) prefs.edit { putString(WebModulesKey, JSONArray(kept).toString()) }
         val web = kept.mapNotNull { saved ->
-            val base = saved.optString("base").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val manifest = WebModuleManifest.parse(saved.optString("manifest")) ?: return@mapNotNull null
-            val id = WebModuleManifest.idFor(base, manifest)
-            val phonePort = ModuleUrlGuard.thisPhonePortOf(base)
-            ModuleNetworkAccess.setPhonePort(id, phonePort)
-            // one on this phone stays in the list while the switch is off, it just can't reach its server until it's back on
-            if (phonePort == null && !ModuleUrlGuard.isSafeRemoteUrl(base, reach = ModuleNetworkAccess.reachOf(id))) return@mapNotNull null
-            WebModule(base, manifest, context.resources, filesFor(id)) to ModuleOrigin.Web(base)
+            runCatching {
+                val base = saved.optString("base").takeIf { it.isNotBlank() } ?: return@runCatching null
+                val manifest = WebModuleManifest.parse(saved.optString("manifest")) ?: return@runCatching null
+                val id = WebModuleManifest.idFor(base, manifest)
+                val phonePort = ModuleUrlGuard.thisPhonePortOf(base)
+                ModuleNetworkAccess.setPhonePort(id, phonePort)
+                // one on this phone stays in the list while the switch is off, it just can't reach its server until it's back on
+                if (phonePort == null && !ModuleUrlGuard.isSafeRemoteUrl(base, reach = ModuleNetworkAccess.reachOf(id))) return@runCatching null
+                WebModule(base, manifest, context.resources, filesFor(id)) to ModuleOrigin.Web(base)
+            }.onFailure { Timber.tag(Tag).w(it, "Couldn't load a web module") }.getOrNull()
         }
         val local = savedLocalModules().mapNotNull { saved ->
-            val manifest = WebModuleManifest.parse(saved.optString("manifest")) ?: return@mapNotNull null
-            LocalModule(manifest, filesFor(LocalModule.idFor(manifest))) to ModuleOrigin.File(saved.optString("file"))
+            runCatching {
+                val manifest = WebModuleManifest.parse(saved.optString("manifest")) ?: return@runCatching null
+                LocalModule(manifest, filesFor(LocalModule.idFor(manifest))) to ModuleOrigin.File(saved.optString("file"))
+            }.onFailure { Timber.tag(Tag).w(it, "Couldn't load a local module") }.getOrNull()
         }
         val loadedPacks = MochyPackManager.loadAll(context, prefs)
         _installedPacks.value = MochyPackManager.savedPacks(prefs)
@@ -996,8 +1009,11 @@ class ModuleRegistry @Inject constructor(
         return (builtIn.filter { it.first.info.id !in replacing } + officialProviders + apps + code + web + local + community)
             .distinctBy { it.first.info.id }
             .onEach { (module, origin) ->
-                module.attach(hostFor(module, origin))
-                handValues(module)
+                // a module that throws while starting just doesn't start, the app carries on without it
+                runCatching {
+                    module.attach(hostFor(module, origin))
+                    handValues(module)
+                }.onFailure { Timber.tag(Tag).w(it, "Couldn't start module ${module.info.id}") }
             }
     }
 

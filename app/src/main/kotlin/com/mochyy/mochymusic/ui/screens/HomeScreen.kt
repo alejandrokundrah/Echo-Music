@@ -976,6 +976,17 @@ fun HomeScreen(
         com.mochyy.mochymusic.ui.screens.recap.RewarpStoryHost(onClosed = { showRewrap = false })
     }
 
+    // the month's recap rides the hero from the 3rd, once the month has ten songs in it
+    val (forceMonthlyRecap) = rememberPreference(com.mochyy.mochymusic.constants.ForceMonthlyRecapKey, false)
+    val monthlyRecapCard = com.mochyy.mochymusic.ui.component.rememberMonthlyRecapHero(force = forceMonthlyRecap)
+    var showMonthlyRecap by remember { mutableStateOf(false) }
+    if (showMonthlyRecap) {
+        com.mochyy.mochymusic.ui.screens.recap.MonthlyRecapStoryHost(
+            force = forceMonthlyRecap,
+            onClosed = { showMonthlyRecap = false },
+        )
+    }
+
     // the speed dial's covers for the hero card, and the sheet it summons
     val speedDialCovers = remember(speedDialItems) {
         speedDialItems.mapNotNull { it.thumbnail?.takeIf(String::isNotEmpty) }.distinct().take(16)
@@ -1368,6 +1379,8 @@ fun HomeScreen(
                                 rewrap = rewrapCard,
                                 onOpenRewrap = { showRewrap = true },
                                 onShareRewrap = { card -> menuState.showRewrapCard(card.bundle) },
+                                monthlyRecap = monthlyRecapCard,
+                                onOpenMonthlyRecap = { showMonthlyRecap = true },
                                 modifier = Modifier.launchRise(order = 1),
                             )
                         }

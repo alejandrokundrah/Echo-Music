@@ -48,6 +48,9 @@ import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.ui.player.flagship.downscaledLayer
 import com.mochyy.mochymusic.ui.screens.recap.FluidLiquidBackdrop
 import com.mochyy.mochymusic.ui.screens.recap.MonthlyFluidPalette
+import com.mochyy.mochymusic.ui.screens.recap.MonthlyPaletteEngine
+import com.mochyy.mochymusic.ui.screens.recap.RecapAvailability
+import com.mochyy.mochymusic.ui.screens.recap.RecapRepository
 import com.mochyy.mochymusic.ui.screens.recap.RewarpBundle
 import com.mochyy.mochymusic.ui.screens.recap.loadRewarpYear
 import com.mochyy.mochymusic.ui.screens.recap.rewarpExtras
@@ -89,8 +92,48 @@ fun rememberRewrapHero(): RewrapHeroCard? {
     val today = remember { LocalDate.now() }
     val card by produceState<RewrapHeroCard?>(null, database, today) {
         if (rewrapYearFor(today) == null) return@produceState
-        val (stats, plays) = loadRewarpYear(database, today) ?: return@produceState
-        value = RewrapHeroCard(RewarpBundle(stats, rewarpExtras(plays, stats.topArtists), genres = null))
+        // a year that can't be read just doesn't get a card, home still opens
+        value = runCatching {
+            val (stats, plays) = loadRewarpYear(database, today) ?: return@runCatching null
+            RewrapHeroCard(RewarpBundle(stats, rewarpExtras(plays, stats.topArtists), genres = null))
+        }.getOrNull()
+    }
+    return card
+}
+
+// the month's recap as the hero card shows it
+class MonthlyRecapHeroCard internal constructor(internal val ready: RecapAvailability.Ready) {
+    private val stats = ready.stats
+    val label: String get() = stats.range.label
+    internal val palette: MonthlyFluidPalette = MonthlyPaletteEngine.forRange(stats.range)
+    val covers: List<String> = stats.topSongs.mapNotNull { it.thumbnailUrl }.filter { it.isNotBlank() }.distinct().take(4)
+}
+
+/** the hero card that opens the month's recap, there whenever the month has enough in it */
+@Immutable
+data class MonthlyRecapHeroItem(val card: MonthlyRecapHeroCard) : HeroCarouselItem {
+    override fun label(isPlaying: Boolean): HeroLabel = HeroLabel("Rewrap", textRes = R.string.rw_brand_name)
+    override val mainText: String = "Your ${card.label} rewrap"
+    override val subText: String = ""
+    override val thumbnailUrl: String? = null
+    override val mediaId: String? = null
+    override val songTitle: String? = null
+    override val artistName: String? = null
+    override val albumTitle: String? = null
+    override val opensPage: Boolean = true
+    override fun onPlay(playerConnection: PlayerConnection, navController: NavController) = Unit
+}
+
+/** the month's recap when it's ready, read once when home opens */
+@Composable
+fun rememberMonthlyRecapHero(force: Boolean = false): MonthlyRecapHeroCard? {
+    val database = LocalDatabase.current
+    val today = remember { LocalDate.now() }
+    val card by produceState<MonthlyRecapHeroCard?>(null, database, today, force) {
+        val outcome = runCatching { RecapRepository.recapFor(database, today, force = force) }.getOrNull()
+        val ready = outcome as? RecapAvailability.Ready ?: return@produceState
+        // a month that can't be drawn just doesn't get a card, home still opens
+        value = runCatching { MonthlyRecapHeroCard(ready) }.getOrNull()
     }
     return card
 }
@@ -232,4 +275,121 @@ private fun rememberHeroClock(running: () -> Boolean): () -> Float {
         }
     }
     return { time.floatValue }
+}
+
+// the month's card, the same layout as the yearly one with the month in place of the year
+@Composable
+internal fun MonthlyRecapHeroPage(
+    item: MonthlyRecapHeroItem,
+    pageOffset: () -> Float,
+    wipeCurve: () -> Float,
+    transitionBlur: Boolean,
+    held: () -> Boolean,
+    onView: () -> Unit,
+) {
+    val peek = LocalHeroPeek.current
+    val seconds = rememberHeroClock(running = { !held() })
+    PageWipe(pageOffset = pageOffset, curve = wipeCurve, blur = transitionBlur, peek = peek) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(interactionSource = null, indication = null, onClick = onView)
+                .pageMediaDrift(pageOffset, peek),
+        ) {
+            MonthlyRecapHeroArt(item.card, seconds)
+        }
+
+        HeroScrims()
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .pageTextDrift(pageOffset, peek),
+        ) {
+            Column(Modifier.align(Alignment.BottomStart).padding(start = HomeContentInset, end = HomeContentInset, bottom = 64.dp)) {
+                Text(
+                    text = stringResource(R.string.rw_hero_monthly_title, item.card.label),
+                    style = HomeTitleStyle,
+                    color = Color.White,
+                    maxLines = 2,
+                )
+                Spacer(Modifier.height(11.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HeroPill(kind = HeroPillKind.View, onClick = onView)
+                }
+            }
+        }
+    }
+}
+
+// the wash drifting, the month's name breathing behind a staircase of its top songs
+@Composable
+private fun MonthlyRecapHeroArt(card: MonthlyRecapHeroCard, seconds: () -> Float) {
+    val density = LocalDensity.current
+    val palette = card.palette
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = maxWidth
+        val h = maxHeight
+        val name = card.label
+        // the name fills most of the card whatever its length, never past the concept's big year
+        val nameSize = remember(w, name) {
+            w * (0.92f / (name.length.coerceAtLeast(4) * 0.56f)).coerceIn(0.14f, 0.3f)
+        }
+        val style = remember(w, name, palette) {
+            TextStyle(
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = with(density) { nameSize.toSp() },
+                letterSpacing = (-0.05).em,
+                brush = Brush.linearGradient(
+                    listOf(
+                        palette.highlight.copy(alpha = 0.92f),
+                        palette.glow.copy(alpha = 0.8f),
+                    ),
+                ),
+            )
+        }
+        FluidLiquidBackdrop(
+            palette = { palette },
+            seconds = seconds,
+            modifier = Modifier.fillMaxSize().downscaledLayer(),
+        )
+        BasicText(
+            text = name,
+            style = style,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            modifier = Modifier
+                .offset(x = -w * 0.04f, y = h * 0.26f - nameSize * 0.5f)
+                .graphicsLayer {
+                    val t = seconds()
+                    translationX = sin(t * 0.2f) * 5.dp.toPx()
+                    alpha = smoothSeg(t, 0f, 0.9f)
+                },
+        )
+        val stair = w * StairShare
+        val shape = remember(stair) { RoundedCornerShape(stair * 0.12f) }
+        val blank = remember { ColorPainter(StairBlank) }
+        StairSteps.forEachIndexed { k, step ->
+            AsyncImage(
+                model = card.covers.getOrNull(k % card.covers.size.coerceAtLeast(1))?.resize(480, 480),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                placeholder = blank,
+                error = blank,
+                fallback = blank,
+                modifier = Modifier
+                    .offset(x = w * step[0], y = h * step[1])
+                    .requiredSize(stair)
+                    .graphicsLayer {
+                        val t = seconds()
+                        val e = smoothSeg(t, 0.15f + 0.12f * k, 1.15f + 0.12f * k)
+                        alpha = e
+                        translationX = (1f - e) * 40.dp.toPx()
+                        translationY = (1f - e) * 30.dp.toPx() + sin(t * 0.6f + k * 1.1f) * 3.dp.toPx()
+                    }
+                    .clip(shape),
+            )
+        }
+    }
 }

@@ -13,9 +13,11 @@ import com.mochyy.mochymusic.utils.dataStore
 import com.mochyy.mochymusic.utils.isMainProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.io.File
 
 // the open profile's name, picture and card number live in its own settings; the shared list keeps a copy for the picker
@@ -24,11 +26,14 @@ object ProfileIdentity {
     fun start(app: Application, scope: CoroutineScope) {
         if (!isMainProcess(app)) return
         scope.launch(Dispatchers.IO) {
-            takePending(app)
+            runCatching { takePending(app) }.onFailure { Timber.w(it, "Couldn't move the pending profile identity") }
             app.dataStore.data
                 .map { Triple(it[UsernameKey].orEmpty(), it[ProfilePicUriKey].orEmpty(), it[ProfileCardNumberKey].orEmpty()) }
                 .distinctUntilChanged()
-                .collect { (name, photo, card) -> mirror(app, name, photo, card) }
+                .catch { error -> Timber.w(error, "Profile identity stopped being watched") }
+                .collect { (name, photo, card) ->
+                    runCatching { mirror(app, name, photo, card) }.onFailure { Timber.w(it, "Couldn't mirror the profile identity") }
+                }
         }
     }
 

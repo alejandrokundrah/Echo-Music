@@ -31,6 +31,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -42,6 +43,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -216,10 +218,13 @@ internal object AppFonts {
             store.data.map { it.storedSnapshot() }.distinctUntilChanged()
                 .onEach {
                     lock.withLock {
-                        val snapshot = store.data.first().storedSnapshot()
-                        val config = resolveConfig(context, snapshot)
-                        publish(context, config, caps)
-                        cleanFiles(context, config)
+                        // a font file or saved setting that can't be read leaves the previous font on instead of closing the app
+                        runCatching {
+                            val snapshot = store.data.first().storedSnapshot()
+                            val config = resolveConfig(context, snapshot)
+                            publish(context, config, caps)
+                            cleanFiles(context, config)
+                        }.onFailure { Timber.w(it, "Couldn't apply the saved font") }
                     }
                 }
                 .retryWhen { error, _ ->
@@ -227,6 +232,7 @@ internal object AppFonts {
                     delay(1_000)
                     true
                 }
+                .catch { error -> Timber.w(error, "Font settings stopped being watched") }
                 .collect {}
         }
     }

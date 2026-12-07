@@ -37,6 +37,7 @@ import com.mochyy.mochymusic.utils.reportException
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -92,7 +93,13 @@ class App : Application(), SingletonImageLoader.Factory {
         com.mochyy.mochymusic.profiles.ProfileIdentity.start(this, applicationScope)
         if (!isTelevision() && isMainProcess(this)) AppFonts.start(this, applicationScope)
         // tokens saved before the vault existed are sealed on the first start after the update
-        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) { (dataStore as? com.mochyy.mochymusic.utils.SecretPreferences)?.sealLeftovers() }
+        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                (dataStore as? com.mochyy.mochymusic.utils.SecretPreferences)?.sealLeftovers()
+            } catch (e: Exception) {
+                reportException(e)
+            }
+        }
         com.mochyy.mochymusic.utils.NotRecommended.init(this)
         com.mochyy.mochymusic.utils.AiMusicFilter.init(this)
 
@@ -136,8 +143,12 @@ class App : Application(), SingletonImageLoader.Factory {
         }
 
         applicationScope.launch {
-            initializeSettings()
-            observeSettingsChanges()
+            try {
+                initializeSettings()
+                observeSettingsChanges()
+            } catch (e: Exception) {
+                reportException(e)
+            }
         }
 
         // potoken webview and innertubex both boot on demand when a song actually needs them, keeping ~80 mb of chromium and quackjs out of startup and background ram
@@ -146,8 +157,12 @@ class App : Application(), SingletonImageLoader.Factory {
             // only boot the background link service at process start when the user opted in and a paired tv needs it, otherwise the main activity brings the link up while on screen and tears it down wehn closed
             if (isTelevision() || !com.mochyy.mochymusic.link.phone.PhoneLinkHost.shouldStartInBackground(this@App)) return@launch
             com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro()
-            phoneLink.get().refresh()
-            com.mochyy.mochymusic.link.phone.PhoneLinkService.start(this@App)
+            try {
+                phoneLink.get().refresh()
+                com.mochyy.mochymusic.link.phone.PhoneLinkService.start(this@App)
+            } catch (e: Exception) {
+                reportException(e)
+            }
         }
 
         applicationScope.launch(Dispatchers.IO) {
@@ -231,7 +246,7 @@ class App : Application(), SingletonImageLoader.Factory {
             var lastIpVersion: String? = null
             var lastStreamBackend: StreamBackend? = null
 
-            dataStore.data.collect { prefs ->
+            dataStore.data.catch { error -> reportException(error) }.collect { prefs ->
                 val offline = prefs[OfflineModeKey] ?: false
                 if (!initialized || offline != lastOffline) {
                     lastOffline = offline
@@ -243,9 +258,11 @@ class App : Application(), SingletonImageLoader.Factory {
                     lastVisitor = visitorData
                     val cleaned = visitorData?.takeIf { it != "null" && it.isNotBlank() }
                     CatalogBackend.visitorData = cleaned
-                        ?: CatalogBackend.refreshVisitorData().getOrNull()?.also { newVisitorData ->
-                            dataStore.edit { settings -> settings[VisitorDataKey] = newVisitorData }
-                        }
+                        ?: runCatching {
+                            CatalogBackend.refreshVisitorData().getOrNull()?.also { newVisitorData ->
+                                dataStore.edit { settings -> settings[VisitorDataKey] = newVisitorData }
+                            }
+                        }.getOrNull()
                 }
 
                 val dataSyncId = prefs[DataSyncIdKey]
