@@ -26,7 +26,8 @@ const val EchoInstagramUrl = "https://www.instagram.com/vektor_creative_studio"
 
 // where app updates come from: Echo's own releases
 const val UpdateOwner = "alejandrokundrah"
-const val UpdateRepo = "Echo-Music"
+// releases live in their own always-public repo, so updates keep working even if the source repo is ever made private
+const val UpdateRepo = "Echo-Music-Releases"
 
 private const val ReleasesApi =
     "https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases?per_page=20"
