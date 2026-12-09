@@ -25,7 +25,7 @@ jobs:
     name: Build signed APKs and publish
     runs-on: ubuntu-latest
     # a build that hangs on the small free machine would otherwise sit there for hours using up the free minutes
-    timeout-minutes: 60
+    timeout-minutes: 150
     if: github.repository == 'alejandrokundrah/Echo-Music'
     steps:
       - uses: actions/checkout@v5
@@ -102,7 +102,7 @@ jobs:
           ./gradlew :app:assembleArm64FossRelease \
             :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease \
             -PechoBuildNumber="$BUILD_NUMBER" -PechoVersionCode="$VERSION_CODE" \
-            "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g -XX:+UseParallelGC" \
+            "-Dorg.gradle.jvmargs=-Xmx2g -Dkotlin.daemon.jvm.options=-Xmx4g -XX:+UseParallelGC" \
             --max-workers=2 --no-configuration-cache --console=plain --warning-mode summary
 
       - name: Check every APK carries the key
