@@ -35,8 +35,9 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.mochy.mochymusic"
         minSdk = 24
         targetSdk = 37
-        versionCode = 77
-        versionName = "10.0.0 build#1317"
+        // ci passes these so every published build is newer than the last, a local build keeps the numbers below
+        versionCode = (project.findProperty("echoVersionCode") as String?)?.toIntOrNull() ?: 77
+        versionName = "10.0.0 build#${(project.findProperty("echoBuildNumber") as String?)?.toIntOrNull() ?: 1317}"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
