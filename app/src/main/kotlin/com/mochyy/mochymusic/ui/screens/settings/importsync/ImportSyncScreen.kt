@@ -149,7 +149,7 @@ fun ImportSyncScreen(
                     highlightKey = "Export to Echo CSV",
                     icon = painterResource(R.drawable.backup),
                     iconShape = CircleShape,
-                    onClick = { exportLauncher.launch("mochy-library-${LocalDate.now()}.csv") },
+                    onClick = { exportLauncher.launch("echo-library-${LocalDate.now()}.csv") },
                 ),
             ),
         )
