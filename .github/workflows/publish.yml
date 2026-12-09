@@ -74,6 +74,9 @@ jobs:
       - name: Add swap
         run: |
           # the free machine for private repos has 7 GB, android builds use more than that at their peak
+          # the runner may already be using /swapfile, which can't be resized while on: switch it off first
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
           sudo fallocate -l 8G /swapfile
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
