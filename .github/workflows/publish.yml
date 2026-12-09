@@ -98,8 +98,8 @@ jobs:
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
         run: |
           chmod +x gradlew
-          # arm64 only: that is every modern phone and builds native code once instead of four times; memory is trimmed to fit the free machine
-          ./gradlew :app:assembleArm64FossRelease \
+          # arm64 (small, every modern phone) plus universal (also old 32-bit phones and emulators); memory is trimmed to fit the free machine
+          ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease \
             :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease \
             -PechoBuildNumber="$BUILD_NUMBER" -PechoVersionCode="$VERSION_CODE" \
             "-Dorg.gradle.jvmargs=-Xmx4g -Dkotlin.daemon.jvm.options=-Xmx3g -XX:+UseParallelGC" \
@@ -109,7 +109,7 @@ jobs:
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
           mkdir -p out
-          for abi in arm64; do
+          for abi in arm64 universal; do
             apk=$(find app/build/outputs/apk -name "app-$abi-foss-release.apk" | head -n 1)
             if [ -z "$apk" ]; then
               echo "::error::no $abi release apk was built"
