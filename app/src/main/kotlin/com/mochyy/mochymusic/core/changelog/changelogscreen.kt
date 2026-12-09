@@ -79,6 +79,8 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.updater.UpdateOwner
+import com.mochyy.mochymusic.core.updater.UpdateRepo
 import com.mochyy.mochymusic.core.updater.extractUrls
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -139,7 +141,7 @@ fun ChangelogScreen(
                         showingCached = true
                     }
                 } else {
-                    val changelogUrl = URL("https://github.com/alejandrokundrah/Echo-Music/releases/download/$tag/changelog.json")
+                    val changelogUrl = URL("https://github.com/$UpdateOwner/$UpdateRepo/releases/download/$tag/changelog.json")
                     val connection = changelogUrl.openConnection() as HttpURLConnection
                     connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
                     connection.setRequestProperty("Accept", "application/json")
@@ -212,7 +214,7 @@ fun ChangelogScreen(
         isFetchingOldReleases = true
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                val releasesUrl = URL("https://api.github.com/repos/alejandrokundrah/Echo-Music/releases")
+                val releasesUrl = URL("https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases")
                 val connection = releasesUrl.openConnection() as HttpURLConnection
                 connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
                 connection.setRequestProperty("Accept", "application/vnd.github+json")

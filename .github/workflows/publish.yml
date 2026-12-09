@@ -200,3 +200,24 @@ jobs:
               --generate-notes \
               --latest
           fi
+
+      # a copy in the always-public releases repo, which is where new builds of the app look for updates
+      # needs a RELEASES_TOKEN secret: a fine-grained token with "Contents: read and write" on alejandrokundrah/Echo-Music-Releases only
+      - name: Copy the release to the releases repo
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: alejandrokundrah/Echo-Music-Releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::RELEASES_TOKEN is not set, so this build was not copied to Echo-Music-Releases and phones running the newest app will not see it"
+            exit 0
+          fi
+          tag="echo-10.0.0-build$BUILD_NUMBER"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" out/* --clobber
+          else
+            gh release create "$tag" out/* \
+              --title "Echo 10.0.0 build#$BUILD_NUMBER" \
+              --notes "Echo Music 10.0.0 build $BUILD_NUMBER. Source code and change history: https://github.com/alejandrokundrah/Echo-Music/commits/$GITHUB_SHA" \
+              --latest
+          fi
