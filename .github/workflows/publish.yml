@@ -21,12 +21,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publish:
-    name: Build signed APKs and publish
+  build:
+    name: Build ${{ matrix.abi }} APK
     runs-on: ubuntu-latest
     # a build that hangs on the small free machine would otherwise sit there for hours using up the free minutes
     timeout-minutes: 150
     if: github.repository == 'alejandrokundrah/Echo-Music'
+    strategy:
+      # one build failing or timing out must not stop the other: they are separate machines with separate time limits
+      fail-fast: false
+      matrix:
+        include:
+          # arm64: small, every modern phone; it also builds the two module packs
+          - abi: arm64
+            tasks: ":app:assembleArm64FossRelease :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease"
+          # universal: also old 32-bit phones and emulators, which makes it the slow one
+          - abi: universal
+            tasks: ":app:assembleUniversalFossRelease"
     steps:
       - uses: actions/checkout@v5
 
@@ -83,7 +94,7 @@ jobs:
           sudo swapon /swapfile
           free -h
 
-      - name: Build the APKs
+      - name: Build the APK
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -98,43 +109,85 @@ jobs:
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
         run: |
           chmod +x gradlew
-          # arm64 (small, every modern phone) plus universal (also old 32-bit phones and emulators); memory is trimmed to fit the free machine
-          ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease \
-            :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease \
+          # memory is trimmed to fit the free machine
+          ./gradlew ${{ matrix.tasks }} \
             -PechoBuildNumber="$BUILD_NUMBER" -PechoVersionCode="$VERSION_CODE" \
             "-Dorg.gradle.jvmargs=-Xmx4g -Dkotlin.daemon.jvm.options=-Xmx3g -XX:+UseParallelGC" \
             --max-workers=2 --no-configuration-cache --console=plain --warning-mode summary
 
-      - name: Check every APK carries the key
+      - name: Check the APK carries the key
+        env:
+          ABI: ${{ matrix.abi }}
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
           mkdir -p out
-          for abi in arm64 universal; do
-            apk=$(find app/build/outputs/apk -name "app-$abi-foss-release.apk" | head -n 1)
-            if [ -z "$apk" ]; then
-              echo "::error::no $abi release apk was built"
-              exit 1
-            fi
-            digest=$("$apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
-            if [ "$digest" != "$EXPECTED_CERT_SHA256" ]; then
-              echo "::error::$abi apk is signed with $digest, not your release key $EXPECTED_CERT_SHA256, so it would not install over what people have"
-              exit 1
-            fi
-            cp "$apk" "out/app-$abi-foss-release.apk"
-          done
-          for svc in spotify applemusic; do
-            packFile="modules/$svc-pack/build/outputs/mochy-$svc.mochypck"
-            if [ ! -f "$packFile" ]; then
-              echo "::error::missing compiled pack for $svc"
-              exit 1
-            fi
-            cp "$packFile" out/
-          done
+          apk=$(find app/build/outputs/apk -name "app-$ABI-foss-release.apk" | head -n 1)
+          if [ -z "$apk" ]; then
+            echo "::error::no $ABI release apk was built"
+            exit 1
+          fi
+          digest=$("$apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
+          if [ "$digest" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::$ABI apk is signed with $digest, not your release key $EXPECTED_CERT_SHA256, so it would not install over what people have"
+            exit 1
+          fi
+          cp "$apk" "out/app-$ABI-foss-release.apk"
+          if [ "$ABI" = "arm64" ]; then
+            for svc in spotify applemusic; do
+              packFile="modules/$svc-pack/build/outputs/mochy-$svc.mochypck"
+              if [ ! -f "$packFile" ]; then
+                echo "::error::missing compiled pack for $svc"
+                exit 1
+              fi
+              cp "$packFile" out/
+            done
+          fi
           ls -la out
+
+      - name: Keep the files for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.abi }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f app/keystore/release.keystore
+
+  publish:
+    name: Publish the release
+    needs: build
+    # runs even when one of the builds failed, so a slow universal build can't hold back the arm64 update
+    if: ${{ !cancelled() && github.repository == 'alejandrokundrah/Echo-Music' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Number this build
+        run: echo "BUILD_NUMBER=$((1317 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - name: Get the built files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: out
+          merge-multiple: true
+
+      - name: Check what was built
+        run: |
+          ls -la out || true
+          if [ ! -f out/app-arm64-foss-release.apk ]; then
+            echo "::error::the arm64 build did not finish, so there is nothing to publish"
+            exit 1
+          fi
+          if [ ! -f out/app-universal-foss-release.apk ]; then
+            echo "::warning::the universal build did not finish, this release only has the arm64 apk"
+          fi
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           tag="echo-10.0.0-build$BUILD_NUMBER"
           if gh release view "$tag" > /dev/null 2>&1; then
@@ -147,7 +200,3 @@ jobs:
               --generate-notes \
               --latest
           fi
-
-      - name: Remove the key from the runner
-        if: always()
-        run: rm -f app/keystore/release.keystore
