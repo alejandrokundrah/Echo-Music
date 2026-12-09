@@ -102,7 +102,7 @@ jobs:
           ./gradlew :app:assembleArm64FossRelease \
             :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease \
             -PechoBuildNumber="$BUILD_NUMBER" -PechoVersionCode="$VERSION_CODE" \
-            "-Dorg.gradle.jvmargs=-Xmx2g -Dkotlin.daemon.jvm.options=-Xmx4g -XX:+UseParallelGC" \
+            "-Dorg.gradle.jvmargs=-Xmx4g -Dkotlin.daemon.jvm.options=-Xmx3g -XX:+UseParallelGC" \
             --max-workers=2 --no-configuration-cache --console=plain --warning-mode summary
 
       - name: Check every APK carries the key
