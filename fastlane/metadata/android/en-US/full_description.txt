@@ -1,4 +1,4 @@
-A Material 3 YouTube Music client for Android
+A sleek, ad-free open source music player for Android. No account needed to listen, and no tracking.
 
 <br><b>Features:</b>
 
@@ -18,4 +18,4 @@ A Material 3 YouTube Music client for Android
 
 <br><b>Credits:</b>
 
-Forked app from: Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
+Echo grew from Mochy Music by realidkroo (github.com/realidkroo/mochy-music), which builds on ViviMusic and Metrolist. Licensed under GPL-3.0.
