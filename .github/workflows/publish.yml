@@ -15,15 +15,17 @@ on:
 permissions:
   contents: write
 
-# one release at a time, a second push waits for the first instead of racing it for the same build number
+# a newer push replaces a build that is still running, the newer code is what people should get anyway
 concurrency:
   group: publish-update
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
     name: Build signed APKs and publish
     runs-on: ubuntu-latest
+    # a build that hangs on the small free machine would otherwise sit there for hours using up the free minutes
+    timeout-minutes: 60
     if: github.repository == 'alejandrokundrah/Echo-Music'
     steps:
       - uses: actions/checkout@v5
@@ -69,6 +71,15 @@ jobs:
         with:
           cache-disabled: true
 
+      - name: Add swap
+        run: |
+          # the free machine for private repos has 7 GB, android builds use more than that at their peak
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Build the APKs
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -84,16 +95,18 @@ jobs:
           ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease \
+          # arm64 only: that is every modern phone and builds native code once instead of four times; memory is trimmed to fit the free machine
+          ./gradlew :app:assembleArm64FossRelease \
             :modules:spotify-pack:compileMochyPackRelease :modules:applemusic-pack:compileMochyPackRelease \
             -PechoBuildNumber="$BUILD_NUMBER" -PechoVersionCode="$VERSION_CODE" \
-            --no-configuration-cache --console=plain --warning-mode summary
+            "-Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvm.options=-Xmx2g -XX:+UseParallelGC" \
+            --max-workers=2 --no-configuration-cache --console=plain --warning-mode summary
 
       - name: Check every APK carries the key
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
           mkdir -p out
-          for abi in arm64 universal; do
+          for abi in arm64; do
             apk=$(find app/build/outputs/apk -name "app-$abi-foss-release.apk" | head -n 1)
             if [ -z "$apk" ]; then
               echo "::error::no $abi release apk was built"
