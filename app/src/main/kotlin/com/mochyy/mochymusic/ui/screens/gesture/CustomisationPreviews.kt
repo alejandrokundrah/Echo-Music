@@ -166,6 +166,22 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
             Bar(64.dp, 7.dp, BoneDim)
             Bar(92.dp, 7.dp, BoneDim)
         }
+        // the title, a card of lyrics, the play button and the cover as a disc
+        PlayerStyle.DISC -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize().background(Color(0xFF151515)).padding(top = 12.dp),
+        ) {
+            Bar(30.dp, 4.dp, BoneDim)
+            Spacer(Modifier.height(3.dp))
+            Bar(48.dp, 6.dp)
+            Spacer(Modifier.height(7.dp))
+            Box(Modifier.fillMaxWidth(0.84f).height(30.dp).background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(10.dp)))
+            Spacer(Modifier.height(7.dp))
+            Box(Modifier.size(20.dp).background(ArtLight, CircleShape))
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(78.dp).background(ArtFill, CircleShape))
+            Spacer(Modifier.height(8.dp))
+        }
         else -> Column(Modifier.fillMaxSize()) {
             if (style == PlayerStyle.TURNTABLE) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(96.dp)) {
