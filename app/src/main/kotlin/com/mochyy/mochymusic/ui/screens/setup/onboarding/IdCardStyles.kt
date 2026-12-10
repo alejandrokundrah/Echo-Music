@@ -86,7 +86,8 @@ private class IdCardSpots(
 private fun spotsOf(style: IdCardStyle) = when (style) {
     IdCardStyle.Orbit -> IdCardSpots(23f, 49f, 80f, 124f, 192f, 80f, 22f, 18f)
     IdCardStyle.Vinyl -> IdCardSpots(20f, 48f, 80f, 114f, 164f, 66f, 20f, 146f)
-    IdCardStyle.Soundwave -> IdCardSpots(16f, 16f, 104f, 136f, 180f, 58f, 136f, 106f)
+    // the name block starts higher and the number sits lower so tall scripts (thai, arabic) do not run into it; the waveform starts at about y 133
+    IdCardStyle.Soundwave -> IdCardSpots(16f, 16f, 104f, 136f, 180f, 36f, 136f, 112f)
 }
 
 /** the card's background and decoration */
