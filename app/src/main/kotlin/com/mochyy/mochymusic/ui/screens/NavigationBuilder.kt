@@ -260,6 +260,10 @@ fun NavGraphBuilder.navigationBuilder(
         ComingSoonScreen(navController = navController, sectionTitle = sectionTitle)
     }
 
+    composable("recognition") {
+        com.mochyy.mochymusic.ui.screens.search.RecognitionScreen(navController = navController)
+    }
+
     coverSourceComposable(Screens.Search.route) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
         val useDarkTheme = ForceDarkTheme

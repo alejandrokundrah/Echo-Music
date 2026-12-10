@@ -91,6 +91,7 @@ private fun isRouteSelected(currentRoute: String?, screenRoute: String, navigati
 
 private val RouteOwners: List<Pair<String, String>> = listOf(
     "search/" to "search_input",
+    "recognition" to "search_input",
     "genre/" to "search_input",
     "youtube_browse/" to "search_input",
     "browse/" to "search_input",
