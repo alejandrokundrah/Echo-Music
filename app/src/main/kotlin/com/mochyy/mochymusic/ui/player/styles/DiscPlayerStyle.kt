@@ -294,7 +294,7 @@ private fun DiscLyrics(lines: List<LyricsEntry>, index: Int, ink: Color, modifie
 
 // the big play button in the cover's colour with a skip circle either side, a little lower
 @Composable
-private fun DiscTransport(playing: Boolean, accent: Color, onBack: () -> Unit, onToggle: () -> Unit, onNext: () -> Unit) {
+internal fun DiscTransport(playing: Boolean, accent: Color, onBack: () -> Unit, onToggle: () -> Unit, onNext: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
         DiscButton(56.dp, DiscButtonFill, onBack, Modifier.offset(y = 10.dp)) {
             Icon(painterResource(R.drawable.fast_forward), null, tint = Color.White, modifier = Modifier.size(24.dp).rotate(180f))
@@ -348,7 +348,7 @@ private fun BlockGlyph(color: Color) {
 
 // the cover as a disc with the seek ring on it: from the left going clockwise over the top, with a white dot at the playhead that can be dragged round
 @Composable
-private fun DiscCover(url: String?, position: LivePosition, duration: Long, live: Boolean, modifier: Modifier) {
+internal fun DiscCover(url: String?, position: LivePosition, duration: Long, live: Boolean, modifier: Modifier) {
     val connection = LocalPlayerConnection.current
     var scrub by remember { mutableStateOf<Float?>(null) }
     Box(

@@ -382,6 +382,8 @@ internal fun heroCarouselItems(
     rewrap?.let(::add)
     monthlyRecap?.let(::add)
     lastPlayedSong?.let { add(KeepListeningItem(it, isLastPlayed = true)) }
+    // the disc is the next swipe after now playing
+    add(DiscHeroItem)
 
     // speed dial and the gacha follow the first card; buried behind the picks, most people never got that far
     speedDial?.let(::add)
@@ -416,7 +418,7 @@ internal fun heroCarouselItems(
 }
 
 // the gacha and speed dial cards aren't picks, so they don't count toward the hero's five
-private val HeroCarouselItem.isSpecialCard: Boolean get() = this is GachaItem || this is SpeedDialHeroItem || this is RewrapHeroItem || this is MonthlyRecapHeroItem
+private val HeroCarouselItem.isSpecialCard: Boolean get() = this is GachaItem || this is DiscHeroItem || this is SpeedDialHeroItem || this is RewrapHeroItem || this is MonthlyRecapHeroItem
 
 // the extra cards, one per related row plus a song on repeat and a forgotten favourite, with an artist row leading as the most personal
 internal fun extraHeroPicks(
@@ -848,6 +850,8 @@ private fun HeroPager(
                     held = heroHeld,
                     onView = onOpenMonthlyRecap,
                 )
+            } else if (item is DiscHeroItem) {
+                DiscHeroPage()
             } else if (item is SpeedDialHeroItem) {
                 SpeedDialHeroPage(
                     item = item,
