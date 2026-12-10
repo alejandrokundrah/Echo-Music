@@ -102,6 +102,8 @@ internal fun DiscPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
         val like = { connection?.toggleLike(); Unit }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val areaWidth = maxWidth
+            val areaHeight = maxHeight
             if (!landscape) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,7 +122,7 @@ internal fun DiscPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                         lines = lyrics.lines,
                         index = index,
                         ink = tones.ink,
-                        modifier = Modifier.fillMaxWidth().height((maxHeight * 0.21f).coerceIn(120.dp, 180.dp)),
+                        modifier = Modifier.fillMaxWidth().height((areaHeight * 0.21f).coerceIn(120.dp, 180.dp)),
                     )
                     Spacer(Modifier.height(14.dp))
                     DiscTransport(playing, accent, skipBack, toggle, skipNext)
@@ -161,7 +163,7 @@ internal fun DiscPlayerStyle(actions: StyleActions, modifier: Modifier, preview:
                             position = position,
                             duration = duration,
                             live = !preview,
-                            modifier = Modifier.size(minOf(maxHeight - 24.dp, maxWidth * 0.4f)),
+                            modifier = Modifier.size(minOf(areaHeight - 24.dp, areaWidth * 0.4f)),
                         )
                     }
                     Spacer(Modifier.width(16.dp))
