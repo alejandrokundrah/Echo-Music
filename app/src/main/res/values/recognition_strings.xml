@@ -10,7 +10,6 @@
     <string name="recognition_processing">Looking it up…</string>
     <string name="recognition_no_match">No match found</string>
     <string name="recognition_no_match_hint">Try again closer to the speaker, with less noise around.</string>
-    <string name="recognition_error">Couldn\'t recognize the song</string>
     <string name="recognition_try_again">Try again</string>
     <string name="recognition_search_in_app">Search in Echo</string>
 </resources>
