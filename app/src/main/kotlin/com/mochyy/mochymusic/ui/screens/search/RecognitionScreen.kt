@@ -190,7 +190,7 @@ fun RecognitionScreen(navController: NavController) {
                 )
 
                 status is RecognitionStatus.Error -> MessageBlock(
-                    title = stringResource(R.string.recognition_error),
+                    title = stringResource(R.string.recognition_failed),
                     hint = (status as RecognitionStatus.Error).message,
                     action = stringResource(R.string.recognition_try_again),
                     onAction = { attempt += 1 },
