@@ -342,7 +342,19 @@ fun SearchScreen(
                         )
                     }
                 } else {
-                    null
+                    {
+                        Icon(
+                            painter = painterResource(R.drawable.mic),
+                            contentDescription = stringResource(R.string.recognition_mic_desc),
+                            tint = SearchColors.Secondary,
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = RemoteFocus,
+                                ) { navController.navigate("recognition") },
+                        )
+                    }
                 },
                 focusRequester = focusRequester,
                 onFocusChanged = { focused -> if (focused) active = true },
