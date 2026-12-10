@@ -1151,6 +1151,9 @@
             android:foregroundServiceType="connectedDevice" />
 
         <receiver
+            android:name=".core.updater.UpdateInstallReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".link.phone.PhoneLinkBootReceiver"
             android:exported="false">
             <intent-filter>

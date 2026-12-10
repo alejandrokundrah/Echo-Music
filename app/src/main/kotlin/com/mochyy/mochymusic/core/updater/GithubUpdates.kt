@@ -345,6 +345,8 @@ fun installApk(context: Context, apk: File): Boolean {
         requestInstallPermission(context)
         return false
     }
+    // the install session first; the old way (opening the file) stays as the fallback if a phone refuses to start one
+    if (runCatching { installWithSession(context, apk) }.isSuccess) return true
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", apk)
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(uri, "application/vnd.android.package-archive")
