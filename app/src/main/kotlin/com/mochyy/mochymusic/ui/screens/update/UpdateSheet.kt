@@ -373,7 +373,8 @@ private fun UpdateStatusCard(
                 UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "…", pulsing = true)
                 UpdateState.UpToDate -> StatusRow(title = stringResource(R.string.update_status_latest), big = stringResource(R.string.update_status_all_good))
                 is UpdateState.Failed -> StatusRow(
-                    title = stringResource(R.string.update_status_failed),
+                    // the reason is shown too (a blocked network, a github rate limit and so on look the same as being offline otherwise)
+                    title = stringResource(R.string.update_status_failed) + ": " + shown.message.take(120),
                     big = stringResource(R.string.update_status_offline),
                     action = stringResource(R.string.update_action_try_again),
                     onAction = onRetry,
