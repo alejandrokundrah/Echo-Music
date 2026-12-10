@@ -56,6 +56,8 @@ data class PhoneSyncState(
     val transferring: Int = 0,
     // a refresh only for plays, which comes every few minutes while music plays, so the banner keeps quiet about it
     val quiet: Boolean = false,
+    // what went wrong on the last failed sync, shown beside "couldn't sync" so the reason is not a guess
+    val error: String = "",
 ) {
     enum class Phase { NoPhone, Looking, Syncing, Synced, Away, Unlinked, Failed }
 }
@@ -249,12 +251,13 @@ class TvPhoneSync @Inject constructor(
             failedSyncs = 0
             retryAt = 0L
             TvProfiles.update(context, profileId) { profile -> profile.copy(phone = profile.phone?.copy(lastSyncAt = now)) }
-            _state.update { it.copy(phase = PhoneSyncState.Phase.Synced, lastSyncAt = now) }
+            _state.update { it.copy(phase = PhoneSyncState.Phase.Synced, lastSyncAt = now, error = "") }
         }.onFailure {
             failedSyncs++
             retryAt = System.currentTimeMillis() + (FirstRetryMs shl (failedSyncs - 1).coerceAtMost(MaxRetryDoublings))
             Timber.tag("Link").w(it, "sync with ${phone.name} failed")
-            _state.update { state -> state.copy(phase = if (it is IOException) PhoneSyncState.Phase.Away else PhoneSyncState.Phase.Failed) }
+            val reason = "${it::class.java.simpleName}: ${it.message.orEmpty()}".take(160)
+            _state.update { state -> state.copy(phase = if (it is IOException) PhoneSyncState.Phase.Away else PhoneSyncState.Phase.Failed, error = reason) }
         }
         result.isSuccess
     }

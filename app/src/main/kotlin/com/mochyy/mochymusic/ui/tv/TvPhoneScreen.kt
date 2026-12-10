@@ -144,7 +144,7 @@ private fun syncLine(state: PhoneSyncState): String = when (state.phase) {
     PhoneSyncState.Phase.Syncing -> stringResource(R.string.tv_sync_syncing)
     PhoneSyncState.Phase.Away -> stringResource(R.string.tv_sync_away)
     PhoneSyncState.Phase.Unlinked -> stringResource(R.string.tv_sync_unlinked)
-    PhoneSyncState.Phase.Failed -> stringResource(R.string.tv_sync_failed)
+    PhoneSyncState.Phase.Failed -> stringResource(R.string.tv_sync_failed) + if (state.error.isNotEmpty()) " (${state.error})" else ""
     PhoneSyncState.Phase.NoPhone -> stringResource(R.string.tv_sync_no_phone)
     PhoneSyncState.Phase.Synced -> if (state.transferring > 0) {
         pluralStringResource(R.plurals.tv_sync_copying, state.transferring, state.transferring)
