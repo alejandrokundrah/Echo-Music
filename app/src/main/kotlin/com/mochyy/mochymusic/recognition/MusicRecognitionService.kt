@@ -93,7 +93,8 @@ object MusicRecognitionService {
                     _recognitionStatus.value = RecognitionStatus.Success(recognitionResult)
                 },
                 onFailure = { error ->
-                    val message = error.message ?: "Unknown error"
+                    val message = error.message?.takeIf { it.isNotBlank() }
+                        ?: "Unknown error (${error::class.java.simpleName})"
                     _recognitionStatus.value = if (message.contains("No match", ignoreCase = true)) {
                         RecognitionStatus.NoMatch("No matches found. Try again with clearer audio.")
                     } else {
@@ -104,7 +105,9 @@ object MusicRecognitionService {
 
             _recognitionStatus.value
         } catch (e: Exception) {
-            _recognitionStatus.value = RecognitionStatus.Error(e.message ?: "Recognition failed")
+            _recognitionStatus.value = RecognitionStatus.Error(
+                e.message?.takeIf { it.isNotBlank() } ?: "Recognition failed (${e::class.java.simpleName})"
+            )
             _recognitionStatus.value
         }
     }
