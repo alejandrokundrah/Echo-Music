@@ -49,13 +49,15 @@ internal object LinkRows {
             val values = ContentValues()
             for (name in row.keys()) {
                 if (name !in columns || name in skip) continue
+                // sqlite's insert pastes the column names in as they are, so one that is also a sql word (album_artist_map has "order") is quoted by hand
+                val key = "`$name`"
                 when (val value = row.opt(name)) {
-                    null, JSONObject.NULL -> values.putNull(name)
-                    is Int -> values.put(name, value.toLong())
-                    is Long -> values.put(name, value)
-                    is Double -> values.put(name, value)
-                    is Boolean -> values.put(name, if (value) 1L else 0L)
-                    else -> values.put(name, value.toString())
+                    null, JSONObject.NULL -> values.putNull(key)
+                    is Int -> values.put(key, value.toLong())
+                    is Long -> values.put(key, value)
+                    is Double -> values.put(key, value)
+                    is Boolean -> values.put(key, if (value) 1L else 0L)
+                    else -> values.put(key, value.toString())
                 }
             }
             if (values.size() > 0) runCatching { db.insert(table, conflict, values) }

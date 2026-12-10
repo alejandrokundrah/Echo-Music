@@ -74,7 +74,8 @@ internal object LibraryMirror {
             while (cursor.moveToNext()) {
                 values.clear()
                 for (index in columns) {
-                    val name = cursor.getColumnName(index)
+                    // sqlite's insert pastes the column names in as they are, so one that is also a sql word (album_artist_map has "order") has to be quoted by hand
+                    val name = "`" + cursor.getColumnName(index) + "`"
                     when (cursor.getType(index)) {
                         Cursor.FIELD_TYPE_NULL -> values.putNull(name)
                         Cursor.FIELD_TYPE_INTEGER -> values.put(name, cursor.getLong(index))
