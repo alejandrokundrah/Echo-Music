@@ -504,7 +504,7 @@ private val HomeTopBarRise = 16.dp
 // home before the player service is up, the top bar, hero and bones in exactly the same places so the swap to the real thing can't be seen
 @Composable
 private fun HomeShell() {
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
+    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.ECHO)
     val profilePicUri by rememberPreference(ProfilePicUriKey, "")
     val profileImageUrl = profilePicUri
         .takeIf { it.isNotBlank() }
@@ -725,7 +725,7 @@ fun HomeScreen(
     val startListeningGridState = rememberTrackGridState()
     val quickPicksLazyGridState = rememberTrackGridState()
     val forgottenFavoritesLazyGridState = rememberTrackGridState()
-    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
+    val homeStyle by rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.ECHO)
 
     val startListeningSongs = remember(keepListening, recentHistorySongs, mostPlayedSongsForHome, forgottenFavorites) {
         buildList<Song> {
@@ -1357,6 +1357,31 @@ fun HomeScreen(
                         )
                     ) {
                 when (homeStyle) {
+                    HomeStyle.ECHO -> {
+                        item(key = "hero_echo", contentType = "hero_compact") {
+                            // the glow under the top borrows the first two covers, none while the launch intro plays
+                            val glowCoverUrls = remember(startListeningSongs, launchHold) {
+                                if (launchHold) emptyList() else startListeningSongs.mapNotNull { it.thumbnailUrl }.take(2)
+                            }
+                            HomeCompactTop(glowCoverUrls, topGlowVisibility) {
+                                if (launchHold || (isFirstLoad && startListeningSongs.isEmpty())) {
+                                    BonesHost {
+                                        HomeCompactTopBones(isHopIn = false)
+                                    }
+                                } else {
+                                    EchoHomeTop(
+                                        mine = startListeningSongs,
+                                        discover = dailyDiscover,
+                                        hotSongs = mostPlayedSongsForHome.orEmpty(),
+                                        hotItems = allTimeHits,
+                                        artists = artistListItems,
+                                        playerConnection = playerConnection,
+                                        navController = navController,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     HomeStyle.MOCHYY -> {
                         item(key = "hero", contentType = "hero") {
                             HeroCarousel(
