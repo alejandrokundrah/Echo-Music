@@ -750,6 +750,8 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
     BEDSIDE_TILES("Bedside", "Bedside"),
     // lyrics card, big play button and the cover as a disc with a seek ring on it
     DISC("Disc", "Disc"),
+    // the cover across the whole screen melting into its own colour, with frosted glass buttons, a volume pill and ten second skips
+    ECHO("Echo", "Echo"),
     // a look module's own player, drawn from its layout; kept last so the others keep their places, and only offered while such a module is on
     MODULE("Module", "Module");
 
@@ -785,6 +787,7 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
 
         // the selector's columns, each look with its variants stacked under it, a swipe down away
         val selectorColumns: List<List<PlayerStyle>> = listOf(
+            listOf(ECHO),
             listOf(FLAGSHIP),
             listOf(TURNTABLE),
             listOf(VIDEO),

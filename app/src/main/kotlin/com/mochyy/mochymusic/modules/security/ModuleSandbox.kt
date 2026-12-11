@@ -321,8 +321,9 @@ internal object SafeAppSettings {
         Toggle("dynamictheme", "customisation", "Dynamic theme", "Tint the app from the current cover art", DynamicThemeKey, default = true),
         Choice(
             "playerstyle", "customisation", "Player style", "Choose the full player layout", PlayerStyleKey,
-            default = PlayerStyle.FLAGSHIP.name,
+            default = PlayerStyle.ECHO.name,
             options = listOf(
+                PlayerStyle.ECHO.name to "Echo",
                 PlayerStyle.FLAGSHIP.name to "Flagship",
                 PlayerStyle.TURNTABLE.name to "Turntable",
                 PlayerStyle.POSTER.name to "Poster",
