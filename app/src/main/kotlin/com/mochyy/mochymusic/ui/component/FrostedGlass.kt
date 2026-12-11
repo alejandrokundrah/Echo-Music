@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.constants.ChromeGlassStyle
 import com.mochyy.mochymusic.constants.ChromeGlassStyleKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
+import com.mochyy.mochymusic.constants.EchoChromeKey
 import com.mochyy.mochymusic.ui.theme.LookShapes
 import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
@@ -42,6 +44,26 @@ private const val FrostTintAlpha = 0.78f
 private const val ChromeOutlineWidthPx = 2f
 private val ChromeOutlineColor = Color.White.copy(alpha = 0.05f)
 private val ChromeOutlineStroke = Stroke(ChromeOutlineWidthPx)
+
+// the Echo look: a more see-through glass with a thin white edge, a white lit tab and a white play button
+private const val EchoTintAlpha = 0.6f
+private val EchoGlassVeil = Color.White.copy(alpha = 0.07f)
+private val EchoOutlineColor = Color.White.copy(alpha = 0.28f)
+
+/** whether the nav bar, mini player and profile wear the Echo look; snapshot state, so drawing code can read it and redraw when it flips */
+object EchoChrome {
+    var enabled by mutableStateOf(true)
+
+    /** the white lit tab and white play button, left out for looks that draw their own lines or go without grey */
+    val litPill: Boolean get() = enabled && !LookTheme.pureOutline && !LookTheme.noGrey
+}
+
+/** keeps [EchoChrome] in step with its setting; the glass calls it, so it is always running while a bar is up */
+@Composable
+fun SyncEchoChrome() {
+    val (on) = rememberPreference(EchoChromeKey, defaultValue = true)
+    SideEffect { if (EchoChrome.enabled != on) EchoChrome.enabled = on }
+}
 
 /** Lifts the chrome off a light page without looking like a dark halo on a black one. */
 val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12f), spread = 2.dp)
@@ -82,6 +104,7 @@ fun FrostedChromeGlass(
     // lets chrome bars outside LocalAppContentObscured pause fallback captures behind the open player
     obscured: (() -> Boolean)? = null,
 ) {
+    SyncEchoChrome()
     if (LookTheme.noBlur) {
         Box(modifier = modifier.fillMaxSize().background(LookTheme.cardFill(Color.Black)))
         return
@@ -123,12 +146,13 @@ fun FrostedChromeGlass(
         modifier = modifier.drawWithContent {
             drawContent()
             if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
+            if (EchoChrome.enabled) drawRect(EchoGlassVeil)
         }
     ) {
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = FrostTintAlpha),
+            tint = color.copy(alpha = if (EchoChrome.enabled) EchoTintAlpha else FrostTintAlpha),
             foundationColor = color,
             accentWash = accentWash,
             // Only reaches the margin's outer edge now, too far out to show.
@@ -168,14 +192,15 @@ fun DrawScope.drawChromeOutline(
 ) {
     // a theme that draws things as lines puts its own line round the bars, square when its corners are
     val line = LookTheme.line?.takeIf { LookTheme.outline > 0.dp }
-    val width = if (line != null) LookTheme.outline.toPx() else ChromeOutlineWidthPx
+    val echo = line == null && EchoChrome.enabled
+    val width = if (line != null) LookTheme.outline.toPx() else if (echo) 1.dp.toPx() else ChromeOutlineWidthPx
     val half = width / 2f
     drawRoundRect(
-        color = line ?: ChromeOutlineColor,
+        color = line ?: if (echo) EchoOutlineColor else ChromeOutlineColor,
         topLeft = Offset(topLeft.x + half, topLeft.y + half),
         size = Size(size.width - width, size.height - width),
         cornerRadius = CornerRadius(if (LookShapes.square) 0f else (cornerRadius - half).coerceAtLeast(0f)),
-        style = if (line != null) Stroke(width) else ChromeOutlineStroke,
+        style = if (line != null || echo) Stroke(width) else ChromeOutlineStroke,
         alpha = alpha,
     )
 }

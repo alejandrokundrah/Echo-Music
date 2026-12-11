@@ -141,6 +141,7 @@ import com.mochyy.mochymusic.ui.player.customize.coverArtBoxF
 import com.mochyy.mochymusic.ui.player.customize.usesBoxedStage
 import com.mochyy.mochymusic.ui.player.customize.isDisc
 import com.mochyy.mochymusic.ui.component.ChromeHighlightColor
+import com.mochyy.mochymusic.ui.component.EchoChrome
 import com.mochyy.mochymusic.ui.component.FrostedChromeGlass
 import com.mochyy.mochymusic.ui.component.agslRenderEffect
 import com.mochyy.mochymusic.ui.player.customize.rememberWarpShader
@@ -1184,8 +1185,8 @@ fun MorphingCover(
                         alpha = (1f - (p / 0.5f)).coerceIn(0f, 1f)
                     }
             ) {
-                MiniPlayerButton(onClick = { playerConnection?.togglePlayPause() }) {
-                    val tint = MaterialTheme.colorScheme.onSurface
+                MiniPlayerButton(filled = EchoChrome.litPill, onClick = { playerConnection?.togglePlayPause() }) {
+                    val tint = if (EchoChrome.litPill) androidx.compose.ui.graphics.Color.Black else MaterialTheme.colorScheme.onSurface
                     // replay pops in for a finished song; play and pause swap with the flagship's squash
                     AnimatedContent(
                         targetState = playbackState == Player.STATE_ENDED,
@@ -1297,12 +1298,18 @@ private val MiniIconSwap = (fadeIn(tween(160)) + scaleIn(tween(220, easing = Fas
 @Composable
 private fun MiniPlayerButton(
     onClick: () -> Unit,
+    filled: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // the Echo look's play button is a white disc
+            .then(
+                if (filled) Modifier.padding(1.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color.White)
+                else Modifier
+            )
             .pressBounce(interactionSource)
             .clickable(
                 interactionSource = interactionSource,

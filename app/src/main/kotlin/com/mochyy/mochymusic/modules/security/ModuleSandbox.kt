@@ -28,6 +28,7 @@ import com.mochyy.mochymusic.constants.DontSkipOnFailureKey
 import com.mochyy.mochymusic.constants.DownloadQuality
 import com.mochyy.mochymusic.constants.DownloadQualityKey
 import com.mochyy.mochymusic.constants.DynamicThemeKey
+import com.mochyy.mochymusic.constants.EchoChromeKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.EnableHighRefreshRateKey
@@ -319,6 +320,7 @@ internal object SafeAppSettings {
         // customisation
         Toggle("pureblack", "customisation", "Pure black", "True AMOLED black surfaces", PureBlackKey, default = false),
         Toggle("dynamictheme", "customisation", "Dynamic theme", "Tint the app from the current cover art", DynamicThemeKey, default = true),
+        Toggle("echolook", "customisation", "Echo look", "Frosted nav bar, white play button and glass cards on the profile", EchoChromeKey, default = true),
         Choice(
             "playerstyle", "customisation", "Player style", "Choose the full player layout", PlayerStyleKey,
             default = PlayerStyle.ECHO.name,

@@ -17,6 +17,8 @@ import com.mochyy.mochymusic.module.catalog.IpVersion
 val IsFirstRunKey = booleanPreferencesKey("isFirstRun")
 val EnableHighRefreshRateKey = booleanPreferencesKey("enableHighRefreshRate")
 val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")
+// the frosted Echo look of the nav bar, the mini player and the profile page; on unless someone turns it off
+val EchoChromeKey = booleanPreferencesKey("echoChrome")
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")

@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.screens.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -62,6 +66,7 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.ui.component.EchoChrome
 import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
@@ -130,9 +135,28 @@ internal fun UserProfilePage(
     val name = idCardName(username)
     val openEditor = { popup.showEditProfileSheet(currentName = username, currentPhoto = photo) }
 
+    val echo = EchoChrome.enabled
+    val glow = MaterialTheme.colorScheme.primary
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // the Echo look: the page's accent colour melting down from the top
+            .then(
+                if (echo) {
+                    Modifier.drawBehind {
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to glow.copy(alpha = 0.32f),
+                                1f to Color.Transparent,
+                                startY = 0f,
+                                endY = size.height * 0.5f,
+                            ),
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .verticalScroll(rememberScrollState()),
     ) {
         Spacer(Modifier.height(statusBarTop + 64.dp))
@@ -144,6 +168,7 @@ internal fun UserProfilePage(
                 .landedOnly(state)
                 .clip(CircleShape)
                 .background(ProfilePhotoGrey)
+                .then(if (echo) Modifier.border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape) else Modifier)
                 .clickable(onClick = openEditor),
         ) {
             if (photo != null) {
@@ -197,7 +222,7 @@ internal fun UserProfilePage(
                 .padding(horizontal = 30.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(DividerGrey),
+                .background(if (echo) Color.White.copy(alpha = 0.12f) else DividerGrey),
         )
         Spacer(Modifier.height(24.dp))
         ListensRow(state, viewModel, onOpenStats = { navController.navigate("stats") })
@@ -251,6 +276,8 @@ private fun NameLine(
 
 @Composable
 private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // the Echo look's white pill with dark text, like its Play Now
+    val echo = EchoChrome.enabled
     Text(
         text = stringResource(R.string.profile_edit_button),
         style = TextStyle(
@@ -258,11 +285,11 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.5.sp,
             letterSpacing = (-0.03).em,
-            color = Color.White,
+            color = if (echo) Color.Black else Color.White,
         ),
         modifier = modifier
             .clip(CircleShape)
-            .background(PillGrey)
+            .background(if (echo) Color.White else PillGrey)
             .clickable(onClick = onClick)
             .padding(horizontal = 15.dp, vertical = 8.dp),
     )
@@ -297,11 +324,14 @@ private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel
 @Composable
 private fun ListensCard(total: ListenTotal, width: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (timeValue, timeUnit) = total.timeFigure()
+    val echo = EchoChrome.enabled
+    val shape = RoundedCornerShape(if (echo) 28.dp else 18.dp)
     Column(
         modifier = modifier
             .width(width)
-            .clip(RoundedCornerShape(18.dp))
-            .background(ListensCardGrey)
+            .clip(shape)
+            .background(if (echo) Color.White.copy(alpha = 0.10f) else ListensCardGrey)
+            .then(if (echo) Modifier.border(1.dp, Color.White.copy(alpha = 0.26f), shape) else Modifier)
             .clickable(onClick = onClick)
             .padding(start = 22.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
     ) {
@@ -335,18 +365,19 @@ private fun ListensFigure(value: String, unit: String, modifier: Modifier = Modi
         value.length == 3 -> 0.9f
         else -> 1f
     }
+    val figure = if (EchoChrome.enabled) Color.White.copy(alpha = 0.92f) else FigureGrey
     Row(verticalAlignment = Alignment.Bottom, modifier = modifier) {
         OdometerNumber(
             value = value,
             fontSize = figureSp(46f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = FigureGrey,
+            color = figure,
             letterSpacing = (-2).sp,
         )
         Text(
             text = unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(19f * k), letterSpacing = (-0.6).sp, color = FigureGrey),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(19f * k), letterSpacing = (-0.6).sp, color = figure),
             maxLines = 1,
             modifier = Modifier.padding(start = 4.dp, bottom = (7 * k).dp),
         )
