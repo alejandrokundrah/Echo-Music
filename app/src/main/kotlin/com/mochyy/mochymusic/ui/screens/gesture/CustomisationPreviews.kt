@@ -166,6 +166,20 @@ internal fun PlayerStylePreview(style: PlayerStyle) {
             Bar(64.dp, 7.dp, BoneDim)
             Bar(92.dp, 7.dp, BoneDim)
         }
+        // the cover over the whole card melting into its colour, the title, a volume pill and the play button
+        PlayerStyle.ECHO -> Box(Modifier.fillMaxSize().background(Color(0xFF3B4A22))) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(0.7f).background(ArtFill))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 0.8f to Color(0xFF3B4A22))))
+            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
+                Bar(54.dp, 7.dp)
+                Spacer(Modifier.height(4.dp))
+                Bar(30.dp, 4.dp, BoneDim)
+                Spacer(Modifier.height(7.dp))
+                Box(Modifier.fillMaxWidth().height(12.dp).background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(50)))
+                Spacer(Modifier.height(7.dp))
+                Box(Modifier.align(Alignment.CenterHorizontally).size(18.dp).background(Color.White, CircleShape))
+            }
+        }
         // the title, a card of lyrics, the play button and the cover as a disc
         PlayerStyle.DISC -> Column(
             horizontalAlignment = Alignment.CenterHorizontally,
