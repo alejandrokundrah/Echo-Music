@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_echo_headline">Music That Truly Moves With You.</string>
+    <string name="home_echo_all">All</string>
+    <string name="home_echo_new_artists">New Artists</string>
+    <string name="home_echo_hot_tracks">Hot Tracks</string>
+    <string name="home_echo_play_now">Play Now</string>
+</resources>
