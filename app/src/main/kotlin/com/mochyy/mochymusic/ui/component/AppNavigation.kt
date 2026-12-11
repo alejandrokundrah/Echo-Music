@@ -333,7 +333,7 @@ internal fun RowScope.NavTab(
             // the tab's name under its icon, brighter while the tab is lit
             androidx.compose.material3.Text(
                 text = stringResource(screen.titleId),
-                color = Color.White,
+                color = if (EchoChrome.litPill) androidx.compose.ui.graphics.lerp(Color.White, Color.Black, lit.value) else Color.White,
                 fontSize = 11.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 maxLines = 1,
@@ -370,7 +370,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = Color.White,
+            tint = if (EchoChrome.litPill) Color.Black else Color.White,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {
