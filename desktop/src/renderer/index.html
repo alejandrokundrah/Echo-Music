@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; media-src https: blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https:">
+<title>Echo Music</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><img src="../logo.png" alt=""><span>Echo</span></div>
+    <nav>
+      <button data-nav="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>Home</button>
+      <button data-nav="search"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>Search</button>
+      <button data-nav="library"><svg viewBox="0 0 24 24"><path d="M4 4h3v16H4zm5 0h3v16H9zm5.3.6 2.9-.8 3.6 15.6-2.9.8z"/></svg>Library</button>
+      <button data-nav="profile"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>Profile</button>
+    </nav>
+    <div class="side-foot">Echo Music for Windows</div>
+  </aside>
+  <main id="main"><div id="view"></div></main>
+</div>
+
+<footer id="bar" class="hidden">
+  <div class="bar-track" id="barTrack"><img id="barCover" alt=""><div><b id="barTitle"></b><small id="barArtist"></small></div></div>
+  <div class="bar-ctl">
+    <button id="bPrev" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
+    <button id="bPlay" class="pill" title="Play / Pause"></button>
+    <button id="bNext" title="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+  </div>
+  <div class="bar-right"><span id="barTime">0:00</span><div class="line" id="barLine"><i id="barFill"></i></div><button id="bExpand" title="Open player"><svg viewBox="0 0 24 24"><path d="m7.4 15.4 4.6-4.6 4.6 4.6L18 14l-6-6-6 6z"/></svg></button></div>
+</footer>
+
+<section id="player" class="hidden">
+  <div class="p-bg" id="pBg"></div>
+  <header class="p-top">
+    <button class="glass round" id="pClose" title="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
+    <div class="album-chip" id="pAlbum">Now Playing</div>
+    <button class="glass round" id="pLyricsBtn" title="Lyrics"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/></svg></button>
+  </header>
+  <div class="p-body">
+    <div class="p-art"><img id="pCover" alt=""></div>
+    <div class="p-info">
+      <div class="p-head"><div><h1 id="pTitle"></h1><p id="pArtist"></p></div>
+        <button class="glass round" id="pLike" title="Like"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg></button></div>
+      <div class="seek"><span id="pCur">0:00</span><div class="line big" id="pLine"><i id="pFill"></i></div><span id="pDur">0:00</span></div>
+      <div class="p-ctl">
+        <button class="glass round sm" id="pShuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3h4v4l-1.5-1.5-4.2 4.200-1.400-1.400 4.200-4.200zM3 5h4.500l3.300 3.800-1.300 1.500L6.600 7H3zm11.600 8.800 1.400-1.400 3.500 3.500L21 15.400V20h-4.600l1.600-1.600zM3 17h3.600l9.200-10.700L17 7.800 7.500 19H3z"/></svg></button>
+        <button class="glass round" id="pBack10" title="Back 10s"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><em>10</em></button>
+        <button class="pill big" id="pPlay" title="Play / Pause"></button>
+        <button class="glass round" id="pFwd10" title="Forward 10s"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg><em>10</em></button>
+        <button class="glass round sm" id="pRepeat" title="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      </div>
+      <div class="p-sub">
+        <button class="glass pillbtn" id="pPrev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.500 7L19 5v14z"/></svg>Previous</button>
+        <div class="vol glass"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg><input type="range" id="pVol" min="0" max="1" step="0.01" value="1"></div>
+        <button class="glass pillbtn" id="pNext">Next<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.500 7L5 19z"/></svg></button>
+      </div>
+      <div id="pLyrics" class="lyrics hidden"></div>
+    </div>
+  </div>
+</section>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@ on:
       - 'README.md'
       - 'fastlane/**'
       - 'assets/**'
+      - 'desktop/**'
       - '.github/**/*.md'
   workflow_dispatch:
 
