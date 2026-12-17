@@ -1,0 +1,28 @@
+{
+  "name": "echo-music-desktop",
+  "productName": "Echo Music",
+  "version": "1.0.0",
+  "description": "Echo Music for Windows",
+  "author": "Alejandro",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "youtubei.js": "18.3.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.alejandro.echomusic.desktop",
+    "productName": "Echo Music",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": ["nsis"], "icon": "build/icon.ico", "artifactName": "Echo-Music-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "createDesktopShortcut": true }
+  }
+}
