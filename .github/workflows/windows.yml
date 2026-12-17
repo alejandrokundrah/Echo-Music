@@ -1,9 +1,10 @@
-name: Windows build
+name: Windows installer
 
+# Builds the Windows installer around the newest universal APK that "Publish update" put on a release.
 on:
-  push:
-    branches: [main]
-    paths: ['desktop/**', '.github/workflows/windows.yml']
+  workflow_run:
+    workflows: ["Publish update"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -11,31 +12,48 @@ permissions:
 
 jobs:
   windows:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: windows-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: desktop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install
-        run: npm install --no-audit --no-fund
-      - name: Build installer
-        run: npm run dist
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Echo-Music-Windows
-          path: desktop/dist/*.exe
-      - name: Publish to release
+      - uses: actions/checkout@v5
+
+      - name: Get the newest universal APK
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          TAG="windows-latest"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Echo Music for Windows" --latest=false --prerelease --notes "Latest Windows installer, built automatically from main."
-          gh release upload "$TAG" dist/*.exe --clobber
+          # newest build release that carries a universal apk
+          for tag in $(gh release list --limit 15 --json tagName --jq '.[].tagName' | grep '^echo-'); do
+            if gh release download "$tag" --pattern 'app-universal-foss-release.apk' --output desktop/installer/echo.apk 2>/dev/null; then
+              echo "using $tag"
+              echo "ECHO_VERSION=$(echo "$tag" | sed 's/^echo-//; s/-build/./')" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "::error::no release has a universal apk yet; run Publish update first"
+          exit 1
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc desktop\installer\echo.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem desktop\dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-Music-Windows
+          path: desktop/dist/Echo-Music-Setup.exe
+
+      - name: Put it on the windows-latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view windows-latest >/dev/null 2>&1 || gh release create windows-latest --latest=false --prerelease --title "Echo Music for Windows" --notes "Latest Windows installer. It runs the real Echo Music app, same as the phone."
+          gh release upload windows-latest desktop/dist/Echo-Music-Setup.exe --clobber

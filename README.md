@@ -170,4 +170,4 @@ Echo is released under the [GNU General Public License v3.0](LICENSE). Forks are
 
 ## Echo Music for Windows
 
-An Electron build of Echo lives in [`desktop/`](desktop). Every push to `main` that touches it builds an installer on GitHub Actions and attaches it to the `windows-latest` release.
+[`desktop/`](desktop) packages the real Android app (the same APK as on phones) into a Windows installer that runs it in an Android emulator. After each successful "Publish update" run, a workflow builds the installer and attaches it to the `windows-latest` release.
