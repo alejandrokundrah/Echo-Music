@@ -236,6 +236,102 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
+            android:name=".IconSeasonChristmas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_christmas"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_christmas"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSeasonNewYear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_newyear"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_newyear"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSeasonValentine"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_valentine"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_valentine"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSeasonHalloween"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_halloween"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_halloween"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSeasonRamadan"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_ramadan"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_ramadan"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSeasonEid"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_season_eid"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/app_icon_season_eid"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
             android:name=".IconMarkWhite"
             android:enabled="false"
             android:exported="true"

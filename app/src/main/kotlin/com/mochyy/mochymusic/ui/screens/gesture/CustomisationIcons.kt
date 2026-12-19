@@ -141,6 +141,28 @@ internal fun IconsSection() {
                 )
             }
         }
+        SeasonalSwitch()
+    }
+}
+
+// holiday icon and animations on or off
+@Composable
+private fun SeasonalSwitch() {
+    val (on, setOn) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.SeasonalThemeKey, defaultValue = true)
+    Column(modifier = Modifier.padding(start = CardTextInset, end = CardTextInset, top = 18.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { setOn(!on) },
+        ) {
+            Text(stringResource(R.string.seasonal_title), color = Color.White, modifier = Modifier.weight(1f))
+            com.mochyy.mochymusic.ui.component.AppSwitch(checked = on, onCheckedChange = setOn)
+        }
+        Text(
+            text = stringResource(R.string.seasonal_caption),
+            style = CaptionStyle,
+            color = Color.White.copy(alpha = 0.45f),
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 

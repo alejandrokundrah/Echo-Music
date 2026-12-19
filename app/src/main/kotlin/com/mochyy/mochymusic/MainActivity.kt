@@ -18,6 +18,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.mochyy.mochymusic.ui.seasonal.seasonalOverlay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -466,6 +467,8 @@ class MainActivity : ComponentActivity() {
         if (introRequested) LaunchGate.begin() else LaunchGate.skip()
         // kept in step with the icon in use, in case it was switched some way other than customisation
         com.mochyy.mochymusic.utils.AppIcons.syncSplash(this)
+        // the holiday icon goes on (and off) with the calendar
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { com.mochyy.mochymusic.utils.AppIcons.syncSeason(applicationContext) } }
         // the first start after an import says so once the intro is out of the way
         com.mochyy.mochymusic.importer.transfer.TransferRestore.takeRestoredNote(this)?.let { note ->
             lifecycleScope.launch {
@@ -648,6 +651,8 @@ class MainActivity : ComponentActivity() {
                     .fillMaxSize()
                     .lookScreen()
                     .background(lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+                    // snow, hearts, confetti... over everything while a holiday lasts; it only draws, so touches go straight through
+                    .seasonalOverlay()
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }

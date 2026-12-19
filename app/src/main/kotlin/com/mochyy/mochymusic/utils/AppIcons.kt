@@ -13,6 +13,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.SeasonalThemeKey
 
 enum class AppIconFamily(@StringRes val title: Int) {
     Mark(R.string.app_icon_family_mark),
@@ -127,8 +128,38 @@ object AppIcons {
         AppIcon.entries.filter { it != icon }.forEach {
             pm.setComponentEnabledSetting(componentOf(context, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
         }
-        prefs(context).edit { putString(Key, icon.name) }
+        Season.entries.forEach {
+            pm.setComponentEnabledSetting(seasonComponent(context, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+        prefs(context).edit { putString(Key, icon.name); putString(Shown, "base") }
     }
+
+    /**
+     * wears the holiday icon while a holiday lasts, and the chosen one the rest of the year.
+     * Only the default icon gives way: someone who picked an icon themselves keeps it. The saved choice is never touched.
+     * Call off the main thread: it asks the package manager.
+     */
+    fun syncSeason(context: Context) {
+        val on = context.dataStore[SeasonalThemeKey] ?: true
+        val season = if (on && current(context) == AppIcon.Default) Seasons.today() else null
+        val want = season?.name ?: "base"
+        if (prefs(context).getString(Shown, "base") == want) return
+        if (season == null) {
+            apply(context, current(context))
+            return
+        }
+        val pm = context.packageManager
+        pm.setComponentEnabledSetting(seasonComponent(context, season), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        AppIcon.entries.forEach {
+            pm.setComponentEnabledSetting(componentOf(context, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+        Season.entries.filter { it != season }.forEach {
+            pm.setComponentEnabledSetting(seasonComponent(context, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+        prefs(context).edit { putString(Shown, want) }
+    }
+
+    private fun seasonComponent(context: Context, season: Season) = ComponentName(context, "com.mochyy.mochymusic.IconSeason${season.name}")
 
     // the aliases are named after the code's package, which a debug build's app id doesn't share
     private fun componentOf(context: Context, icon: AppIcon) = ComponentName(context, "com.mochyy.mochymusic.${icon.alias}")
@@ -136,4 +167,6 @@ object AppIcons {
     private fun prefs(context: Context) = context.getSharedPreferences("app_icon", Context.MODE_PRIVATE)
 
     private const val Key = "icon"
+    // which icon is on the launcher now: "base" for the saved one, or a season's name
+    private const val Shown = "shown"
 }
