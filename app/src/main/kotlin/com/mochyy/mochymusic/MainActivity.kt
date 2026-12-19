@@ -18,7 +18,6 @@ import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.mochyy.mochymusic.ui.seasonal.seasonalOverlay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -651,8 +650,6 @@ class MainActivity : ComponentActivity() {
                     .fillMaxSize()
                     .lookScreen()
                     .background(lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
-                    // snow, hearts, confetti... over everything while a holiday lasts; it only draws, so touches go straight through
-                    .seasonalOverlay()
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
