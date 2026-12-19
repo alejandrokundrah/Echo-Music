@@ -1,4 +1,4 @@
-// the holidays the app dresses up for: its icon and the animation over the screen
+// the holidays the app dresses up for: its launcher icon
 
 package com.mochyy.mochymusic.utils
 
