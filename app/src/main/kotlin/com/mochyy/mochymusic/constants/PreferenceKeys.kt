@@ -19,6 +19,9 @@ val EnableHighRefreshRateKey = booleanPreferencesKey("enableHighRefreshRate")
 val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")
 // the frosted Echo look of the nav bar, the mini player and the profile page; on unless someone turns it off
 val EchoChromeKey = booleanPreferencesKey("echoChrome")
+
+// holiday icon and falling snow, hearts, confetti and so on while a holiday lasts
+val SeasonalThemeKey = booleanPreferencesKey("seasonalTheme")
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")
